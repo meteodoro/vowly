@@ -1,0 +1,64 @@
+﻿<form (submit)="enviar($event)" class="space-y-4" novalidate>
+
+  @if (mostrarNomes) {
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block text-sm text-carvao/80">
+        Primeiro(a) noivo(a)
+        <input type="text" maxlength="100" [value]="nomeNoivo1()" (input)="nomeNoivo1.set(valor($event))"
+               class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+      </label>
+
+      <label class="block text-sm text-carvao/80">
+        Segundo(a) noivo(a)
+        <input type="text" maxlength="100" [value]="nomeNoivo2()" (input)="nomeNoivo2.set(valor($event))"
+               class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+      </label>
+    </div>
+  }
+
+  <label class="block text-sm text-carvao/80">
+    Data do casamento
+    <input type="date" [value]="data()" (input)="data.set(valor($event))"
+           class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+  </label>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="block text-sm text-carvao/80">
+      Local <span class="text-carvao/50">(opcional)</span>
+      <input type="text" maxlength="100" placeholder="Ex.: Buffet Bella Ve"
+             [value]="localNome()" (input)="localNome.set(valor($event))"
+             class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+    </label>
+
+    <label class="block text-sm text-carvao/80">
+      Cidade <span class="text-carvao/50">(opcional)</span>
+      <input type="text" maxlength="100" placeholder="Ex.: Blumenau / SC"
+             [value]="cidade()" (input)="cidade.set(valor($event))"
+             class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+    </label>
+  </div>
+
+  <label class="block text-sm text-carvao/80">
+    Orçamento total <span class="text-carvao/50">(R$)</span>
+    <input type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00"
+           [value]="orcamento()" (input)="orcamento.set(valor($event))"
+           class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+  </label>
+
+  @if (erroLocal() ?? erro) {
+    <p class="text-sm text-atrasado" role="alert">{{ erroLocal() ?? erro }}</p>
+  }
+
+  <div class="flex items-center justify-end gap-3 pt-2">
+    @if (permiteCancelar) {
+      <button type="button" (click)="cancelar.emit()" [disabled]="salvando"
+              class="rounded-full border border-bege px-6 py-3 text-[15px] text-carvao transition hover:bg-areia disabled:opacity-50">
+        Cancelar
+      </button>
+    }
+    <button type="submit" [disabled]="salvando"
+            class="rounded-full bg-dourado px-8 py-3 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
+      {{ salvando ? 'Salvando...' : 'Salvar' }}
+    </button>
+  </div>
+</form>

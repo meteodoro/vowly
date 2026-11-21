@@ -1,0 +1,28 @@
+﻿<div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-carvao/40 p-4 backdrop-blur-[2px]" (click)="!salvando && cancelar.emit()">
+
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-casamento"
+    (click)="$event.stopPropagation()"
+    class="animate-aparecer motion-reduce:animate-none w-full max-w-md rounded-2xl bg-creme p-6 shadow-[0_30px_80px_-20px_rgba(74,71,68,0.45)] sm:p-8"
+  >
+    <div class="flex items-center justify-between">
+      <h2 id="titulo-casamento" class="font-titulo text-2xl text-carvao">Seu casamento</h2>
+      <button type="button" (click)="cancelar.emit()" [disabled]="salvando" aria-label="Fechar" class="grid h-8 w-8 place-items-center rounded-full text-carvao/70 transition hover:bg-areia hover:text-carvao disabled:opacity-50">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="mt-6">
+      <app-form-dados-casamento
+        [dados]="dados"
+        [salvando]="salvando"
+        [erro]="erro"
+        [permiteCancelar]="true"
+        (salvar)="salvar.emit($event)"
+        (cancelar)="cancelar.emit()"
+      />
+    </div>
+  </div>
+</div>

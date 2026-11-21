@@ -1,0 +1,112 @@
+﻿<main class="flex min-h-screen items-center justify-center bg-linear-to-br from-[#F8EFE6] to-[#F3E6DA] p-4 sm:p-8">
+  <div class="w-full max-w-xl rounded-[28px] bg-creme px-6 py-10 shadow-[0_30px_80px_-20px_rgba(120,90,50,0.25)] sm:px-12 sm:py-12">
+
+    <div class="flex justify-center">
+      <img src="logo.png" alt="Vowly Planner" class="h-auto w-48" />
+    </div>
+
+    <!-- Progresso -->
+    <ol class="mt-8 flex items-center" aria-label="Etapas do cadastro do casamento">
+      @for (n of passos; track n) {
+        <li class="flex items-center" [class.flex-1]="n < totalPassos" [attr.aria-current]="n === passo() ? 'step' : null">
+      <span
+        class="grid h-9 w-9 shrink-0 place-items-center rounded-full border text-[14px] font-medium transition-colors"
+        [class]="n <= passo() ? 'border-dourado bg-dourado text-white' : 'border-bege bg-white/60 text-carvao/70'"
+        [attr.aria-label]="'Passo ' + n + (n < passo() ? ' concluído' : '')">
+        @if (n < passo()) {
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        } @else {
+          {{ n }}
+        }
+      </span>
+          @if (n < totalPassos) {
+            <span class="mx-2 h-px flex-1 transition-colors" [class]="n < passo() ? 'bg-dourado' : 'bg-bege'" aria-hidden="true"></span>
+          }
+        </li>
+      }
+    </ol>
+
+    <form (submit)="avancar($event)" class="mt-6" novalidate>
+
+      @switch (passo()) {
+        @case (1) {
+          <div class="animate-aparecer motion-reduce:animate-none">
+            <h2 class="font-serif text-3xl text-carvao">Quem vai se casar?</h2>
+            <p class="mt-3 text-[15px] text-carvao/90">Vamos começar pelos nomes de vocês.</p>
+            <div class="mt-7 space-y-4">
+              <input type="text" maxlength="100" placeholder="Primeiro(a) noivo(a)" aria-label="Nome do primeiro noivo"
+                     [value]="nomeNoivo1()" (input)="nomeNoivo1.set(valor($event))"
+                     class="w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3.5 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+              <input type="text" maxlength="100" placeholder="Segundo(a) noivo(a)" aria-label="Nome do segundo noivo"
+                     [value]="nomeNoivo2()" (input)="nomeNoivo2.set(valor($event))"
+                     class="w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3.5 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+            </div>
+          </div>
+        }
+        @case (2) {
+          <div class="animate-aparecer motion-reduce:animate-none">
+            <h2 class="font-serif text-3xl text-carvao">Quando é o grande dia?</h2>
+            <p class="mt-3 text-[15px] text-carvao/90">Escolha a data prevista do casamento.</p>
+            <div class="mt-7">
+              <input type="date" aria-label="Data prevista do casamento"
+                     [value]="dataPrevista()" (input)="dataPrevista.set(valor($event))"
+                     class="w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3.5 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+            </div>
+          </div>
+        }
+        @case (3) {
+          <div class="animate-aparecer motion-reduce:animate-none">
+            <h2 class="font-serif text-3xl text-carvao">Onde vai ser?</h2>
+            <p class="mt-3 text-[15px] text-carvao/90">Informe o local e a cidade do casamento. Este passo é opcional.</p>
+            <div class="mt-7 space-y-4">
+              <input type="text" maxlength="100" placeholder="Nome do local (ex.: Buffet Bella Ve)" aria-label="Nome do local do casamento"
+                     [value]="localNome()" (input)="localNome.set(valor($event))"
+                     class="w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3.5 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+              <input type="text" maxlength="100" placeholder="Cidade" aria-label="Cidade do casamento"
+                     [value]="cidade()" (input)="cidade.set(valor($event))"
+                     class="w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3.5 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+            </div>
+            <button type="button" (click)="pularLocal()" class="mt-4 text-[15px] text-dourado underline underline-offset-2 hover:opacity-80">
+              Pular este passo
+            </button>
+          </div>
+        }
+        @default {
+          <div class="animate-aparecer motion-reduce:animate-none">
+            <h2 class="font-serif text-3xl text-carvao">Quanto vocês pretendem investir?</h2>
+            <p class="mt-3 text-[15px] text-carvao/90">Informe o orçamento total. É a partir dele que calculamos quanto já foi comprometido e quanto ainda resta.</p>
+            <label class="mt-7 flex items-center gap-3 rounded-xl border border-bege/70 bg-white/50 px-4 py-3.5 focus-within:ring-2 focus-within:ring-dourado/20">
+              <span class="text-[15px] text-carvao/70">R$</span>
+              <input type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" aria-label="Orçamento total em reais"
+                     [value]="orcamento()" (input)="orcamento.set(valor($event))"
+                     class="w-full bg-transparent text-[15px] text-carvao outline-none" />
+            </label>
+          </div>
+        }
+      }
+
+      @if (erro()) {
+        <p class="mt-4 text-sm text-atrasado" role="alert">{{ erro() }}</p>
+      }
+
+      <div class="mt-10 flex items-center gap-3">
+        @if (passo() > 1) {
+          <button type="button" (click)="voltar()" [disabled]="carregando()"
+                  class="rounded-full border border-dourado px-7 py-4 text-[16px] font-medium text-dourado transition hover:bg-dourado/10 disabled:opacity-50">
+            Voltar
+          </button>
+        }
+        <button type="submit" [disabled]="carregando()"
+                class="flex flex-1 items-center justify-center gap-2 rounded-full bg-dourado py-4 text-[17px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
+          @if (carregando()) {
+            Salvando...
+          } @else if (passo() < totalPassos) {
+            Continuar
+          } @else {
+            Começar a planejar
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</main>

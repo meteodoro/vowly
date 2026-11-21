@@ -24,3 +24,22 @@ export interface ErroApi {
   erros?: Record<string, string[]>;
   detalhe?: string;
 }
+
+export interface Casamento {
+  id: number;
+  nomeNoivo1: string;
+  nomeNoivo2: string;
+  dataPrevista: string; // 'yyyy-MM-dd'
+  localNome: string | null;
+  cidade: string | null;
+  orcamentoTotal: number;
+}
+
+export interface SalvarCasamentoRequest {
+  nomeNoivo1: string;
+  nomeNoivo2: string;
+  dataPrevista: string; // 'yyyy-MM-dd'
+  localNome: string | null;
+  cidade: string | null;
+  orcamentoTotal: number;
+}
