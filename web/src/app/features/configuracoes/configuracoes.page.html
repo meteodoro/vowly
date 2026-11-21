@@ -1,0 +1,79 @@
+<div class="relative isolate p-6 sm:p-8">
+
+  <!-- Flores decorativas -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 overflow-hidden
+            [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
+       aria-hidden="true">
+    <img src="cabecalho.png" alt=""
+         class="absolute right-0 top-0 h-full w-full object-cover object-center opacity-70
+              [mask-image:linear-gradient(to_left,black_55%,transparent_95%)]
+              lg:w-4/5" />
+  </div>
+
+  <header>
+    <h1 class="font-titulo text-4xl text-carvao sm:text-5xl">Configurações</h1>
+    <p class="mt-2 text-[16px] text-carvao/80">Seu perfil, o casamento, o plano e a segurança da conta.</p>
+  </header>
+
+  <!-- Abas -->
+  <div class="relative mt-6 md:hidden">
+    <select aria-label="Seção" (change)="escolherSecao($event)"
+            class="w-full appearance-none rounded-2xl border border-bege bg-white/80 px-4 py-3.5 pr-11 text-[16px] text-carvao focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+      @for (item of secoes; track item.valor) {
+        <option [value]="item.valor" [selected]="item.valor === secao()">{{ item.rotulo }}</option>
+      }
+    </select>
+    <svg class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-carvao/70" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </div>
+
+  <div class="mt-8 hidden md:flex overflow-x-auto" role="tablist" aria-label="Seções das configurações">
+    <div class="flex gap-1 rounded-full bg-white/70 p-1 shadow-sm">
+      @for (item of secoes; track item.valor) {
+        <button type="button" role="tab" [attr.aria-selected]="secao() === item.valor" (click)="secao.set(item.valor)"
+                [class]="secao() === item.valor ? 'bg-carvao text-white' : 'text-carvao/80 hover:bg-areia'"
+                class="shrink-0 rounded-full px-5 py-2 text-sm transition">
+          {{ item.rotulo }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="mt-6" role="tabpanel">
+    @switch (secao()) {
+      @case ('perfil') {
+        <app-perfil-secao />
+      }
+
+      @case ('casamento') {
+        <section class="cartao max-w-xl" aria-labelledby="titulo-dados">
+          <h2 id="titulo-dados" class="font-titulo text-2xl text-carvao">Dados do casamento</h2>
+          <p class="mt-1 text-sm text-carvao/70">Essas informações aparecem na tela inicial, na contagem regressiva e no checklist.</p>
+
+          @if (sucesso()) {
+            <p class="animate-aparecer motion-reduce:animate-none mt-4 rounded-xl bg-[#A7B88F]/25 px-4 py-3 text-sm text-[#4F6038]" role="status">{{ sucesso() }}</p>
+          }
+
+          <div class="mt-6">
+            <app-form-dados-casamento [dados]="casamento()" [mostrarNomes]="true" [salvando]="salvando()" [erro]="erro()" (salvar)="salvarCasamento($event)" />
+          </div>
+        </section>
+      }
+
+      @case ('plano') {
+        <app-plano-secao />
+      }
+
+      @case ('seguranca') {
+        <app-seguranca-secao />
+      }
+
+      @case ('avisos') {
+        <app-avisos-secao />
+      }
+
+      @case ('conta') {
+        <app-conta-secao />
+      }
+    }
+  </div>
+</div>

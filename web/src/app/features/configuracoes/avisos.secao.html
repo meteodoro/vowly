@@ -1,0 +1,23 @@
+<section class="cartao max-w-xl" aria-labelledby="titulo-avisos">
+  <h2 id="titulo-avisos" class="font-titulo text-2xl text-carvao">Avisos</h2>
+  <p class="mt-1 text-sm text-carvao/70">Escolha o que aparece na campainha da tela inicial.</p>
+
+  <ul class="mt-4">
+    @for (opcao of opcoes; track opcao.chave) {
+      <li class="flex items-center justify-between gap-4 border-t border-bege/40 py-4 first:border-t-0">
+        <div class="min-w-0">
+          <p id="aviso-{{ opcao.chave }}" class="text-[16px] text-carvao">{{ opcao.titulo }}</p>
+          <p class="mt-0.5 text-sm text-carvao/70">{{ opcao.descricao }}</p>
+        </div>
+
+        <button type="button" role="switch" [attr.aria-checked]="avisos()[opcao.chave]" [attr.aria-labelledby]="'aviso-' + opcao.chave"
+                (click)="alternar(opcao.chave)"
+                [class]="avisos()[opcao.chave] ? 'bg-dourado' : 'bg-bege'"
+                class="relative h-7 w-12 shrink-0 rounded-full transition focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+          <span [class]="avisos()[opcao.chave] ? 'translate-x-5' : 'translate-x-0.5'"
+                class="absolute left-0 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform"></span>
+        </button>
+      </li>
+    }
+  </ul>
+</section>

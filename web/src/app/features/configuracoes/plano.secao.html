@@ -1,0 +1,52 @@
+<section class="cartao max-w-xl" aria-labelledby="titulo-plano">
+  <h2 id="titulo-plano" class="font-titulo text-2xl text-carvao">Plano</h2>
+  <p class="mt-1 text-sm text-carvao/70">Seu plano atual e o que ele inclui.</p>
+
+  @if (erro()) {
+    <p class="mt-4 text-sm text-atrasado" role="alert">{{ erro() }}</p>
+  }
+
+  @if (carregando()) {
+    <p class="mt-6 text-sm text-carvao/70" role="status">Carregando...</p>
+  } @else if (plano(); as atual) {
+
+    <div class="mt-6 rounded-2xl bg-areia/70 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="font-titulo text-2xl text-carvao">Plano {{ atual.nome }}</p>
+        @if (atual.id === 'premium') {
+          <span class="rounded-full bg-[#E6C579]/50 px-3 py-1 text-xs font-medium text-[#8A6A1E]">Ativo</span>
+        }
+      </div>
+      <p class="mt-1 text-[15px] text-carvao/80">{{ atual.preco }}</p>
+
+      <ul class="mt-4 space-y-2 text-[15px] text-carvao/90">
+        @for (beneficio of atual.beneficios; track beneficio) {
+          <li class="flex items-center gap-3">
+            <svg class="h-5 w-5 shrink-0 text-[#8F9A7E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            {{ beneficio }}
+          </li>
+        }
+      </ul>
+    </div>
+
+    @if (uso(); as consumo) {
+      <div class="mt-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <p class="text-[15px] text-carvao">Despesas cadastradas</p>
+          <p class="text-[15px] font-medium text-carvao">{{ consumo.usadas }} de {{ consumo.limite }}</p>
+        </div>
+        <div class="mt-3 h-2 overflow-hidden rounded-full bg-bege/40" role="progressbar" [attr.aria-valuenow]="consumo.usadas" aria-valuemin="0" [attr.aria-valuemax]="consumo.limite">
+          <div class="h-full rounded-full transition-all" [class]="consumo.percentual >= 100 ? 'bg-[#D98F86]' : 'bg-dourado'" [style.width.%]="consumo.percentual"></div>
+        </div>
+      </div>
+    }
+
+    <div class="mt-8 flex justify-end">
+      @if (atual.id === 'premium') {
+        <a routerLink="/plano" class="rounded-full border border-bege px-6 py-3 text-[15px] text-carvao transition hover:bg-areia">Ver detalhes do plano</a>
+      } @else {
+        <a routerLink="/plano" class="rounded-full bg-dourado px-8 py-3 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">Conhecer o Premium</a>
+      }
+    </div>
+  }
+</section>
