@@ -1,0 +1,176 @@
+@host = http://localhost:5100
+
+### 0.1 Login da Maria
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "{{mariaEmail}}", "senha": "{{mariaSenha}}" }
+
+> {%
+    client.test("Login passa pelo gateway e retorna 200", function () {
+        client.assert(response.status === 200, "Status: " + response.status);
+        client.assert(response.headers.valueOf("X-Gateway") === "Vowly.Gateway",
+            "A resposta não passou pelo gateway (falta o cabeçalho X-Gateway)");
+    });
+    client.global.set("tokenMaria", response.body.token);
+%}
+
+### 0.2 Login do Admin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "{{adminEmail}}", "senha": "{{adminSenha}}" }
+
+> {%
+    client.test("Login do Admin retorna 200", function () {
+        client.assert(response.status === 200, "Status: " + response.status);
+    });
+    client.global.set("tokenAdmin", response.body.token);
+%}
+
+### 1.1 Casal em rota do casal
+GET {{host}}/api/assinatura
+Authorization: Bearer {{tokenMaria}}
+
+> {%
+    client.test("Casal com token válido passa e a API responde 200", function () {
+        client.assert(response.status === 200, "Status: " + response.status);
+        client.assert(response.headers.valueOf("X-Gateway") === "Vowly.Gateway", "Não passou pelo gateway");
+    });
+%}
+
+### 1.2 Admin na rota do Admin
+GET {{host}}/api/admin/relatorio?meses=1
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Admin passa na rota do Admin e a API responde 200", function () {
+        client.assert(response.status === 200, "Status: " + response.status);
+    });
+%}
+
+### 1.3 Login com senha errada: a rota é anônima e o 401 vem da API
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "{{mariaEmail}}", "senha": "senha-errada-123" }
+
+> {%
+    client.test("A mensagem de senha errada chega do jeito que a API envia", function () {
+        client.assert(response.status === 401, "Status: " + response.status);
+        client.assert(response.body.mensagem === "E-mail ou senha inválidos.", "Mensagem: " + JSON.stringify(response.body));
+    });
+%}
+
+
+### 2.1 Sem token
+GET {{host}}/api/casamento
+
+> {%
+    client.test("Sem token: 401 vindo do gateway", function () {
+        client.assert(response.status === 401, "Status: " + response.status);
+        client.assert(response.headers.valueOf("X-Gateway") === "Vowly.Gateway", "Não passou pelo gateway");
+        client.assert(response.body.mensagem === "Você precisa entrar para acessar este recurso.",
+            "Mensagem: " + JSON.stringify(response.body));
+    });
+%}
+
+### 2.2 Token inválido
+GET {{host}}/api/casamento
+Authorization: Bearer isto.nao.e-um-token
+
+> {%
+    client.test("Token inválido: 401 vindo do gateway", function () {
+        client.assert(response.status === 401, "Status: " + response.status);
+        client.assert(response.body.mensagem === "Você precisa entrar para acessar este recurso.",
+            "Mensagem: " + JSON.stringify(response.body));
+    });
+%}
+
+### 2.3 Casal na rota do Admin
+GET {{host}}/api/admin/relatorio
+Authorization: Bearer {{tokenMaria}}
+
+> {%
+    client.test("Casal na rota do Admin: 403 vindo do gateway", function () {
+        client.assert(response.status === 403, "Status: " + response.status);
+        client.assert(response.body.mensagem === "Você não tem permissão para acessar este recurso.",
+            "Mensagem: " + JSON.stringify(response.body));
+    });
+%}
+
+### 2.4 Admin na rota do casal
+GET {{host}}/api/casamento
+Authorization: Bearer {{tokenAdmin}}
+
+> {%
+    client.test("Admin na rota do casal: 403 vindo do gateway", function () {
+        client.assert(response.status === 403, "Status: " + response.status);
+    });
+%}
+
+### 2.5 Caminho que o gateway não expõe
+GET {{host}}/openapi/v1.json
+
+> {%
+    client.test("Fora de /api o gateway não tem rota: 404", function () {
+        client.assert(response.status === 404, "Status: " + response.status);
+        client.assert(response.body.mensagem === "Rota não encontrada.", "Mensagem: " + JSON.stringify(response.body));
+    });
+%}
+
+
+### 3.1 API direta, sem token
+GET http://localhost:5266/api/casamento
+
+> {%
+    client.test("A API barra sozinha quem não tem token: 401", function () {
+        client.assert(response.status === 401, "Status: " + response.status);
+    });
+%}
+
+### 3.2 API direta, Casal na rota do Admin
+GET http://localhost:5266/api/admin/relatorio
+Authorization: Bearer {{tokenMaria}}
+
+> {%
+    client.test("A API barra sozinha o perfil errado: 403", function () {
+        client.assert(response.status === 403, "Status: " + response.status);
+    });
+%}
+
+
+### 4. MANUAL: API PARADA (prova que o gateway responde por conta própria)
+
+### 4.1 Sem token e API parada: o gateway ainda responde 401
+GET {{host}}/api/casamento
+
+> {%
+    client.test("Com a API fora do ar, o gateway ainda barra quem não tem token", function () {
+        client.assert(response.status === 401, "Status: " + response.status);
+    });
+%}
+
+### 4.2 Token válido e API parada: o gateway avisa que a API está fora
+GET {{host}}/api/assinatura
+Authorization: Bearer {{tokenMaria}}
+
+> {%
+    client.test("Com token válido e a API fora do ar: 502, 503 ou 504 com mensagem", function () {
+        client.assert([502, 503, 504].includes(response.status), "Status: " + response.status);
+        client.assert(response.body.mensagem === "O servidor não está disponível no momento. Tente novamente em instantes.",
+            "Mensagem: " + JSON.stringify(response.body));
+    });
+%}
+
+### 4.3 Login e API parada
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "{{mariaEmail}}", "senha": "{{mariaSenha}}" }
+
+> {%
+    client.test("O login também avisa que a API está fora do ar", function () {
+        client.assert([502, 503, 504].includes(response.status), "Status: " + response.status);
+    });
+%}
