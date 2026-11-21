@@ -1,0 +1,207 @@
+﻿<div class="relative isolate p-6 sm:p-8">
+
+  <!-- Flores decorativas -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 overflow-hidden
+            [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
+       aria-hidden="true">
+    <img src="cabecalho.png" alt=""
+         class="absolute right-0 top-0 h-full w-full object-cover object-center opacity-70
+              [mask-image:linear-gradient(to_left,black_55%,transparent_95%)]
+              lg:w-4/5" />
+  </div>
+
+  <!-- ========== CABEÇALHO ========== -->
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="font-titulo text-4xl text-carvao sm:text-5xl">Checklist de tarefas</h1>
+      <p class="mt-2 text-[16px] text-carvao/80">Tudo o que falta fazer até o grande dia, com prazo e responsável.</p>
+    </div>
+
+    @if (premium()) {
+      <button type="button" (click)="abrirNova()" class="flex items-center gap-2 rounded-full bg-dourado px-6 py-3.5 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Nova tarefa
+      </button>
+    }
+  </header>
+
+  @if (erro()) {
+    <p class="mt-6 text-sm text-atrasado" role="alert">{{ erro() }}</p>
+  }
+
+  @if (mensagemSucesso()) {
+    <p class="animate-aparecer motion-reduce:animate-none mt-6 rounded-xl bg-[#A7B88F]/25 px-4 py-3 text-sm text-[#4F6038]" role="status">{{ mensagemSucesso() }}</p>
+  }
+
+  @if (carregando()) {
+    <p class="mt-10 text-sm text-carvao/70" role="status">Carregando...</p>
+  } @else if (!premium()) {
+
+    <!-- ========== BLOQUEIO (PLANO GRATUITO) ========== -->
+    <section class="mt-10 flex flex-col items-center rounded-3xl bg-linear-to-br from-[#C9A05A] via-dourado to-[#9C7330] px-6 py-14 text-center text-white shadow-[0_20px_50px_-20px_rgba(187,139,68,0.8)]" aria-label="Recurso do plano Premium">
+      <svg class="h-12 w-12" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 8 4.5 4 4-6 4 6 4.5-4-1.5 10h-14z"/></svg>
+      <h2 class="mt-4 font-titulo text-3xl">O checklist é um recurso Premium</h2>
+      <p class="mt-3 max-w-md text-[15px] text-white/90">
+        Organize cada etapa do casamento em uma lista com prazos e responsáveis, e receba avisos do que está atrasado.
+      </p>
+      <a routerLink="/plano" class="mt-8 rounded-full bg-white px-8 py-3.5 text-[15px] font-medium text-[#8A6A1E] transition hover:bg-creme focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+        Conhecer o plano Premium
+        <span aria-hidden="true">→</span>
+      </a>
+    </section>
+
+  } @else {
+
+    <!-- ========== PROGRESSO ========== -->
+    <section class="cartao mt-8" aria-label="Progresso das tarefas">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <p class="text-[15px] text-carvao">
+          <span class="font-medium">{{ concluidas() }} de {{ total() }}</span>
+          {{ total() === 1 ? 'tarefa concluída' : 'tarefas concluídas' }}
+        </p>
+        <p class="text-[15px] font-medium text-carvao">{{ percentual() }}%</p>
+      </div>
+      <div class="mt-3 h-2 overflow-hidden rounded-full bg-bege/40" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="percentual()">
+        <div class="h-full rounded-full bg-dourado transition-all" [style.width.%]="percentual()"></div>
+      </div>
+      @if (atrasadas() > 0) {
+        <p class="mt-3 text-sm text-[#A8564C]">
+          {{ atrasadas() === 1 ? 'Você tem 1 tarefa atrasada.' : 'Você tem ' + atrasadas() + ' tarefas atrasadas.' }}
+        </p>
+      }
+    </section>
+
+    <!-- ========== CONVITE AO CHECKLIST PRONTO ========== -->
+    @if (!temChecklist()) {
+      <section class="cartao mt-6 flex flex-wrap items-center justify-between gap-4" aria-label="Checklist pronto">
+        <div class="min-w-0 flex-1">
+          <h2 class="font-titulo text-xl text-carvao">Comece com o checklist pronto</h2>
+          <p class="mt-1 text-sm text-carvao/70">
+            46 tarefas em 8 etapas, do planejamento ao pós-casamento, com prazos calculados a partir da data do seu casamento.
+          </p>
+        </div>
+        <button type="button" (click)="aplicarChecklist()" [disabled]="aplicando()"
+                class="shrink-0 rounded-full bg-dourado px-6 py-3 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
+          {{ aplicando() ? 'Adicionando...' : 'Usar checklist pronto' }}
+        </button>
+      </section>
+    }
+
+    <!-- ========== ADICIONAR RÁPIDO ========== -->
+    <form (submit)="adicionarRapido($event)" class="mt-6 flex gap-3" novalidate>
+      <label class="min-w-0 flex-1">
+        <span class="sr-only">Nova tarefa</span>
+        <input type="text" maxlength="120" placeholder="Adicionar uma tarefa e apertar Enter"
+               [value]="novoTitulo()" (input)="novoTitulo.set(valor($event))" [disabled]="adicionando()"
+               class="w-full rounded-full border border-bege/70 bg-white/70 px-5 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20 disabled:opacity-60" />
+      </label>
+      <button type="submit" [disabled]="adicionando() || !novoTitulo().trim()"
+              class="shrink-0 rounded-full border border-dourado px-6 py-3 text-[15px] text-dourado transition hover:bg-dourado hover:text-white disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-dourado">
+        Adicionar
+      </button>
+    </form>
+
+    <!-- ========== FILTROS ========== -->
+    <div class="mt-6 flex flex-wrap rounded-3xl bg-white/70 p-1 shadow-sm sm:w-fit sm:rounded-full" role="group" aria-label="Filtrar tarefas">
+      @for (opcao of filtros(); track opcao.valor) {
+        <button type="button" (click)="filtro.set(opcao.valor)" [attr.aria-pressed]="filtro() === opcao.valor"
+                [class]="filtro() === opcao.valor ? 'bg-carvao text-white' : 'text-carvao/80 hover:bg-areia'"
+                class="rounded-full px-5 py-2 text-sm transition">
+          {{ opcao.rotulo }}
+        </button>
+      }
+    </div>
+
+    <!-- ========== ETAPAS (UM CARD POR ETAPA) ========== -->
+    <div class="mt-6 grid items-start gap-4 xl:grid-cols-2">
+      @for (grupo of grupos(); track grupo.chave) {
+        <section class="cartao" [attr.aria-label]="grupo.titulo">
+
+          <button type="button" (click)="alternarEtapa(grupo.chave)" [attr.aria-expanded]="estaAberta(grupo.chave)"
+                  class="flex w-full items-start justify-between gap-3 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+            <span class="min-w-0">
+              <span class="block font-titulo text-xl text-carvao">{{ grupo.titulo }}</span>
+              @if (grupo.periodo) {
+                <span class="mt-0.5 block text-sm text-carvao/70">{{ grupo.periodo }}</span>
+              }
+            </span>
+            <span class="flex shrink-0 items-center gap-2 text-sm text-carvao/70">
+              {{ grupo.concluidas }} de {{ grupo.total }}
+              <svg [class]="estaAberta(grupo.chave) ? 'rotate-180' : ''" class="h-4 w-4 transition-transform" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </button>
+
+          <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-bege/40" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="grupo.percentual" [attr.aria-label]="'Progresso de ' + grupo.titulo">
+            <div class="h-full rounded-full bg-dourado transition-all" [style.width.%]="grupo.percentual"></div>
+          </div>
+
+          @if (estaAberta(grupo.chave)) {
+            <ul class="mt-2">
+              @for (tarefa of grupo.tarefas; track tarefa.id) {
+                <li class="flex items-center gap-3 border-t border-bege/40 py-3 first:border-t-0">
+
+                  <button type="button" role="checkbox" [attr.aria-checked]="tarefa.concluida" (click)="alternar(tarefa)"
+                          [disabled]="processando() === tarefa.id"
+                          [attr.aria-label]="(tarefa.concluida ? 'Desmarcar ' : 'Concluir ') + tarefa.titulo"
+                          [class]="tarefa.concluida ? 'border-dourado bg-dourado text-white' : 'border-bege bg-white/70 text-transparent hover:border-dourado'"
+                          class="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-60">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                  </button>
+
+                  <div class="min-w-0 flex-1">
+                    <p [class]="tarefa.concluida ? 'text-carvao/50 line-through' : 'text-carvao'" class="break-words text-[15px]">{{ tarefa.titulo }}</p>
+
+                    @if (tarefa.prazo || tarefa.responsavel) {
+                      <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-carvao/70">
+                        @if (tarefa.prazo) {
+                          <span [class]="classePrazo(tarefa)" class="rounded-full px-3 py-0.5 text-xs font-medium">{{ rotuloPrazo(tarefa.prazo) }}</span>
+                        }
+                        @if (tarefa.responsavel) {
+                          <span class="flex items-center gap-1.5">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                            {{ tarefa.responsavel }}
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  <button type="button" (click)="abrirEdicao(tarefa)" [attr.aria-label]="'Editar ' + tarefa.titulo"
+                          class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-carvao/70 transition hover:bg-areia hover:text-carvao">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>
+                  </button>
+                </li>
+              }
+            </ul>
+
+            <button type="button" (click)="abrirNova(grupo.id)" class="mt-1 flex items-center gap-2 border-t border-bege/40 pt-3 text-sm text-dourado transition hover:opacity-80">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Adicionar tarefa
+            </button>
+          }
+        </section>
+      } @empty {
+        <div class="cartao col-span-full py-12 text-center">
+          @if (total() === 0) {
+            <p class="font-titulo text-xl text-carvao">Nenhuma tarefa ainda</p>
+            <p class="mt-2 text-sm text-carvao/70">Use o checklist pronto, digite a primeira acima ou use o botão "Nova tarefa".</p>
+          } @else {
+            <p class="text-[15px] text-carvao/80">Nenhuma tarefa neste filtro.</p>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (modalAberto()) {
+    <app-tarefa-modal
+      [tarefa]="emEdicao()"
+      [etapaInicial]="etapaNova()"
+      [salvando]="salvando()"
+      [erro]="erroModal()"
+      (cancelar)="fecharModal()"
+      (salvar)="salvar($event)"
+      (excluir)="excluir()"
+    />
+  }
+</div>

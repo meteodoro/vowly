@@ -1,0 +1,30 @@
+﻿<div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-carvao/40 p-4 backdrop-blur-[2px]" (click)="fechar.emit()">
+
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-limite"
+    aria-describedby="texto-limite"
+    (click)="$event.stopPropagation()"
+    class="animate-aparecer motion-reduce:animate-none relative w-full max-w-md rounded-2xl bg-creme p-8 text-center shadow-[0_30px_80px_-20px_rgba(74,71,68,0.45)]"
+  >
+    <button type="button" (click)="fechar.emit()" aria-label="Fechar" class="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full text-carvao/70 transition hover:bg-areia hover:text-carvao">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+
+    <svg class="mx-auto h-10 w-10 text-dourado" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 8 4.5 4 4-6 4 6 4.5-4-1.5 10h-14z"/></svg>
+
+    <h2 id="titulo-limite" class="mt-4 font-titulo text-2xl text-carvao">Limite do plano gratuito atingido</h2>
+    <p id="texto-limite" class="mt-4 text-[15px] leading-relaxed text-carvao/80">
+      Você atingiu o limite de 20 despesas no plano gratuito. Faça upgrade para continuar organizando tudo sem restrições.
+    </p>
+
+    <button #botaoConhecer type="button" (click)="conhecer.emit()"
+            class="mt-7 w-full rounded-full bg-dourado px-6 py-3.5 text-[16px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+      Conhecer o plano Premium
+    </button>
+    <button type="button" (click)="fechar.emit()" class="mt-4 text-[15px] text-carvao/80 transition hover:text-carvao">
+      Talvez depois
+    </button>
+  </div>
+</div>

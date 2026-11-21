@@ -1,12 +1,20 @@
-﻿export interface Tarefa {
+﻿export type IdEtapa =
+  | 'primeiros-passos'
+  | 'contratacoes'
+  | 'visual'
+  | 'detalhes'
+  | 'convites'
+  | 'ultimos'
+  | 'semana'
+  | 'depois';
+
+export interface Tarefa {
   id: number;
   titulo: string;
-  /** Prazo no formato ISO (aaaa-mm-dd), ou null quando não há prazo. */
   prazo: string | null;
-  /** Quem cuida da tarefa (ex.: "Maria", "Pedro", "Mãe da noiva"). */
   responsavel: string | null;
   concluida: boolean;
+  etapa: IdEtapa | null;
 }
 
-/** Campos enviados ao criar ou editar uma tarefa. */
 export type DadosTarefa = Omit<Tarefa, 'id' | 'concluida'>;

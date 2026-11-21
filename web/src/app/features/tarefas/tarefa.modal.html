@@ -23,6 +23,16 @@
                class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
       </label>
 
+      <label class="block text-sm text-carvao/80">
+        Etapa
+        <select (change)="etapa.set(valor($event))" class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
+          <option value="" [selected]="etapa() === ''">Outras tarefas</option>
+          @for (opcao of etapas; track opcao.id) {
+            <option [value]="opcao.id" [selected]="opcao.id === etapa()">{{ opcao.titulo }}</option>
+          }
+        </select>
+      </label>
+
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="block text-sm text-carvao/80">
           Prazo <span class="text-carvao/50">(opcional)</span>

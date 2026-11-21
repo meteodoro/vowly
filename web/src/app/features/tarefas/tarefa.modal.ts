@@ -10,7 +10,8 @@
   ViewChild,
   signal,
 } from '@angular/core';
-import { DadosTarefa, Tarefa } from '../../core/models/tarefa.model';
+import { DadosTarefa, IdEtapa, Tarefa } from '../../core/models/tarefa.model';
+import { ETAPAS } from '../../core/tarefas/checklist-pronto';
 
 // Modal para criar, editar e excluir uma tarefa.
 @Component({
@@ -21,6 +22,8 @@ import { DadosTarefa, Tarefa } from '../../core/models/tarefa.model';
 export class TarefaModal implements OnInit, AfterViewInit {
   /** Quando informada, o modal edita essa tarefa em vez de criar uma nova. */
   @Input() tarefa: Tarefa | null = null;
+  /** Etapa já escolhida ao criar uma tarefa a partir do card de uma etapa. */
+  @Input() etapaInicial: IdEtapa | null = null;
   @Input() salvando = false;
   @Input() erro: string | null = null;
   @Output() cancelar = new EventEmitter<void>();
@@ -29,7 +32,11 @@ export class TarefaModal implements OnInit, AfterViewInit {
 
   @ViewChild('campoTitulo') private campoTitulo?: ElementRef<HTMLInputElement>;
 
+  protected readonly etapas = ETAPAS;
+
   protected readonly titulo = signal('');
+  /** Id da etapa; texto vazio = "Outras tarefas". */
+  protected readonly etapa = signal('');
   protected readonly prazo = signal('');
   protected readonly responsavel = signal('');
   protected readonly erroLocal = signal<string | null>(null);
@@ -41,9 +48,13 @@ export class TarefaModal implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     const tarefa = this.tarefa;
-    if (!tarefa) return;
+    if (!tarefa) {
+      this.etapa.set(this.etapaInicial ?? '');
+      return;
+    }
 
     this.titulo.set(tarefa.titulo);
+    this.etapa.set(tarefa.etapa ?? '');
     this.prazo.set(tarefa.prazo ?? '');
     this.responsavel.set(tarefa.responsavel ?? '');
   }
@@ -67,6 +78,7 @@ export class TarefaModal implements OnInit, AfterViewInit {
       titulo: this.titulo().trim(),
       prazo: this.prazo() || null,
       responsavel: this.responsavel().trim() || null,
+      etapa: (this.etapa() || null) as IdEtapa | null,
     });
   }
 
@@ -80,6 +92,6 @@ export class TarefaModal implements OnInit, AfterViewInit {
   }
 
   protected valor(evento: Event): string {
-    return (evento.target as HTMLInputElement).value;
+    return (evento.target as HTMLInputElement | HTMLSelectElement).value;
   }
 }
