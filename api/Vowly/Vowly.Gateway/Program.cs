@@ -52,6 +52,7 @@ app.UseStatusCodePages(async contexto =>
         StatusCodes.Status401Unauthorized => "Você precisa entrar para acessar este recurso.",
         StatusCodes.Status403Forbidden => "Você não tem permissão para acessar este recurso.",
         StatusCodes.Status404NotFound => "Rota não encontrada.",
+        StatusCodes.Status429TooManyRequests => "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
         StatusCodes.Status502BadGateway
             or StatusCodes.Status503ServiceUnavailable
             or StatusCodes.Status504GatewayTimeout =>

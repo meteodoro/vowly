@@ -30,6 +30,8 @@ using Vowly.Api.Services.Relatorios;
 using Vowly.Api.Services.Auth;
 using Vowly.Api.Services.Comum;
 using Vowly.Api.Services.Email;
+using Microsoft.AspNetCore.HttpOverrides;
+
 
 namespace Vowly.Api;
 
@@ -104,6 +106,10 @@ public class Program
         builder.Services.AddScoped<ICompromissoService, CompromissoService>();
         builder.Services.AddScoped<IRelatorioEmpresaService, RelatorioEmpresaService>();
         
+        builder.Services.Configure<ForwardedHeadersOptions>(o =>
+            o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+
+        
         if (builder.Environment.IsDevelopment())
             builder.Services.AddScoped<IEmailService, LogEmailService>();
         else
@@ -133,6 +139,8 @@ public class Program
 
         var app = builder.Build();
         
+        app.UseForwardedHeaders();
+        
         await IdentitySeeder.SemearAsync(app.Services, app.Configuration);
         
         app.UseExceptionHandler();
@@ -148,6 +156,7 @@ public class Program
                 StatusCodes.Status404NotFound => "Rota não encontrada.",
                 StatusCodes.Status405MethodNotAllowed => "Método HTTP não permitido para esta rota.",
                 StatusCodes.Status415UnsupportedMediaType => "Tipo de conteúdo não suportado. Envie o corpo em JSON.",
+                StatusCodes.Status429TooManyRequests => "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
                 _ => "Não foi possível processar a requisição."
             };
 
