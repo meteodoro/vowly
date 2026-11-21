@@ -15,6 +15,9 @@ public class AtualizarCasamentoRequest
     public required DateOnly DataPrevista { get; set; }
 
     [MaxLength(100)]
+    public string? LocalNome { get; set; }
+
+    [MaxLength(100)]
     public string? Cidade { get; set; }
 
     [Range(0.01, 999999999.99, ErrorMessage = "O orçamento deve ser maior que zero.")]

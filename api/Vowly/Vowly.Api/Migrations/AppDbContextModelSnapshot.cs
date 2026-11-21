@@ -204,6 +204,9 @@ namespace Vowly.Api.Migrations
                     b.Property<DateOnly>("DataPrevista")
                         .HasColumnType("date");
 
+                    b.Property<string>("LocalNome")
+                        .HasColumnType("text");
+
                     b.Property<string>("NomeNoivo1")
                         .IsRequired()
                         .HasColumnType("text");

@@ -43,6 +43,7 @@ public class CasamentoService(ICasamentoRepository casamentoRepository, IUnitOfW
             NomeNoivo1 = request.NomeNoivo1,
             NomeNoivo2 = request.NomeNoivo2,
             DataPrevista = request.DataPrevista,
+            LocalNome = request.LocalNome,
             Cidade = request.Cidade,
             OrcamentoTotal = request.OrcamentoTotal
         };
@@ -68,6 +69,7 @@ public class CasamentoService(ICasamentoRepository casamentoRepository, IUnitOfW
         casamento.NomeNoivo1 = request.NomeNoivo1;
         casamento.NomeNoivo2 = request.NomeNoivo2;
         casamento.DataPrevista = request.DataPrevista;
+        casamento.LocalNome = request.LocalNome;
         casamento.Cidade = request.Cidade;
         casamento.OrcamentoTotal = request.OrcamentoTotal;
 
@@ -82,6 +84,7 @@ public class CasamentoService(ICasamentoRepository casamentoRepository, IUnitOfW
         NomeNoivo1 = c.NomeNoivo1,
         NomeNoivo2 = c.NomeNoivo2,
         DataPrevista = c.DataPrevista,
+        LocalNome = c.LocalNome,
         Cidade = c.Cidade,
         OrcamentoTotal = c.OrcamentoTotal
     };

@@ -6,9 +6,9 @@ public class Casamento
     public string NomeNoivo1 { get; set; } = string.Empty;
     public string NomeNoivo2 { get; set; } = string.Empty;
     public DateOnly DataPrevista { get; set; }
+    public string? LocalNome { get; set; }
     public string? Cidade { get; set; }
     public decimal OrcamentoTotal { get; set; }
-    
     public string UsuarioId { get; set; } = string.Empty;
     public Usuario Usuario { get; set; }  = null!;
     
