@@ -1,0 +1,39 @@
+﻿<div class="relative">
+  <button
+    type="button"
+    (click)="alternar()"
+    aria-label="Avisos"
+    [attr.aria-expanded]="aberto()"
+    class="relative grid place-items-center rounded-full text-carvao transition"
+    [class]="compacto ? 'h-11 w-11 hover:bg-areia' : 'h-12 w-12 bg-white/80 shadow-sm hover:bg-white'"
+  >
+    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2.2V10a4.5 4.5 0 0 0-9 0v4.8z"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg>
+    @if (quantidade() > 0) {
+      <span class="absolute right-1.5 top-1.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-dourado px-1 text-[10px] font-semibold leading-none text-white">{{ quantidade() }}</span>
+    }
+  </button>
+
+  @if (aberto()) {
+    <div
+      class="absolute right-0 top-full z-40 mt-3 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-3xl bg-creme p-2 shadow-[0_20px_60px_-20px_rgba(120,90,50,0.45)] ring-1 ring-bege/60"
+      role="dialog" aria-label="Avisos"
+    >
+      <p class="px-3 pb-1 pt-2 font-serif text-lg text-carvao">Avisos</p>
+      <ul class="max-h-[60vh] overflow-y-auto">
+        @for (aviso of avisos(); track aviso.titulo + aviso.detalhe) {
+          <li>
+            <button type="button" (click)="irPara(aviso.rota)" class="flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-areia">
+              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" [style.background]="aviso.cor"></span>
+              <span class="min-w-0">
+                <span class="block truncate text-[15px] text-carvao">{{ aviso.titulo }}</span>
+                <span class="block text-xs text-carvao/70">{{ aviso.detalhe }}</span>
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="px-3 py-6 text-center text-sm text-carvao/70">Nenhum aviso por enquanto.</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

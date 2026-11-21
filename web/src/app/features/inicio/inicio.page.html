@@ -1,0 +1,282 @@
+﻿<div class="relative isolate p-6 sm:p-8">
+
+  <!-- Flores decorativas -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 overflow-hidden
+            [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
+       aria-hidden="true">
+    <img src="cabecalho.png" alt=""
+         class="absolute right-0 top-0 h-full w-full object-cover object-center opacity-70
+              [mask-image:linear-gradient(to_left,black_55%,transparent_95%)]
+              lg:w-4/5" />
+  </div>
+
+  <!-- ========== CABEÇALHO ========== -->
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="font-titulo text-4xl text-carvao sm:text-5xl">Olá{{ nome() ? ', ' + nome() : '' }}!</h1>
+      <p class="mt-2 flex items-center gap-2 text-[17px] text-carvao/80">
+        Tudo organizado para o grande dia
+        <svg class="h-4 w-4 text-greige" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <app-avisos-campainha class="hidden lg:block" />
+      <button type="button" (click)="novaDespesa()" class="flex items-center gap-2 rounded-full bg-dourado px-6 py-3.5 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Nova despesa
+      </button>
+    </div>
+  </header>
+
+  <!-- ========== RESUMO (4 cards) ========== -->
+  <section class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 xl:grid-cols-4" aria-label="Resumo do orçamento">
+
+    <article class="cartao p-3.5! sm:p-6!">
+      <svg class="hidden h-7 w-7 text-carvao sm:block" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><path d="M9 4h6l-1.2 2.5h-3.6z"/><path d="M12 6.5c4.5 0 7 3 7 6.5 0 3.5-2.5 6-7 6s-7-2.5-7-6c0-3.5 2.5-6.5 7-6.5z"/></svg>
+      <p class="text-[13px] text-carvao/80 sm:mt-3 sm:text-[15px]">Orçamento Total</p>
+      <p class="mt-1 text-[17px] font-semibold sm:text-[26px] text-carvao">{{ moeda(orcamento()) }}</p>
+    </article>
+
+    <article class="cartao p-3.5! sm:p-6!">
+      <svg class="hidden h-7 w-7 text-carvao sm:block" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12" rx="2.5"/><path d="M7 7V5.5A1.5 1.5 0 0 1 8.5 4h5A1.5 1.5 0 0 1 15 5.5V7"/><path d="M15 13h5.5"/></svg>
+      <p class="text-[13px] text-carvao/80 sm:mt-3 sm:text-[15px]">Comprometido</p>
+      <p class="mt-1 text-[17px] font-semibold sm:text-[26px] text-carvao">{{ moeda(comprometido()) }}</p>
+      <p class="mt-1.5 text-xs text-carvao/70 sm:mt-2 sm:text-sm">{{ comprometidoPct() }}%</p>
+      <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-bege/40">
+        <div class="h-full rounded-full bg-gradient-to-r from-[#B88B44] to-[#D9B98A]" [style.width.%]="comprometidoPct()"></div>
+      </div>
+    </article>
+
+    <article class="cartao p-3.5! sm:p-6!">
+      <svg class="hidden h-7 w-7 text-carvao sm:block" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.6 2.6 4.6-5.3"/></svg>
+      <p class="text-[13px] text-carvao/80 sm:mt-3 sm:text-[15px]">Pago</p>
+      <p class="mt-1 text-[17px] font-semibold sm:text-[26px] text-carvao">{{ moeda(pago()) }}</p>
+      <p class="mt-1.5 text-xs text-carvao/70 sm:mt-2 sm:text-sm">{{ pagoPct() }}%</p>
+      <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-bege/40">
+        <div class="h-full rounded-full bg-[#A7B88F]" [style.width.%]="pagoPct()"></div>
+      </div>
+    </article>
+
+    <article class="cartao p-3.5! sm:p-6!">
+      <svg class="hidden h-7 w-7 text-carvao sm:block" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M7 14.5h3"/></svg>
+      <p class="text-[13px] text-carvao/80 sm:mt-3 sm:text-[15px]">A Pagar</p>
+      <p class="mt-1 text-[17px] font-semibold sm:text-[26px] text-carvao">{{ moeda(aPagar()) }}</p>
+      <p class="mt-1.5 text-xs text-carvao/70 sm:mt-2 sm:text-sm">{{ aPagarPct() }}%</p>
+      <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-bege/40">
+        <div class="h-full rounded-full bg-[#D98F86]" [style.width.%]="aPagarPct()"></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ========== LINHA 2 ========== -->
+  <section class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr]">
+
+    <!-- Seu casamento em um só lugar -->
+    <article class="cartao">
+      <h2 class="flex items-center gap-2 font-titulo text-2xl text-carvao">
+        Seu casamento em um só lugar
+        <svg class="h-4 w-4 text-greige" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>
+      </h2>
+
+      <div class="mt-5 flex flex-wrap items-center gap-6">
+        <div class="relative h-36 w-36 shrink-0">
+          <svg viewBox="0 0 100 100" class="h-full w-full -rotate-90" aria-hidden="true">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#EDE6DD" stroke-width="9" />
+            <circle
+              cx="50" cy="50" r="42" fill="none" stroke="#8F9A7E" stroke-width="9" stroke-linecap="round"
+              pathLength="100"
+              [attr.stroke-dasharray]="anelPct() + ' ' + (100 - anelPct())"
+            />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span class="font-titulo text-3xl text-carvao">{{ comprometidoPct() }}%</span>
+            <span class="px-4 text-[11px] leading-tight text-carvao/70">do orçamento comprometido</span>
+          </div>
+        </div>
+
+        <ul class="min-w-48 flex-1 space-y-3 text-[15px] text-carvao">
+          <li class="flex items-center justify-between gap-4">
+            <span class="flex items-center gap-3"><span class="h-2.5 w-2.5 rounded-full bg-[#8F9A7E]"></span>Pago</span>
+            <span>{{ moeda(pago()) }}</span>
+          </li>
+          <li class="flex items-center justify-between gap-4">
+            <span class="flex items-center gap-3"><span class="h-2.5 w-2.5 rounded-full bg-[#E6C579]"></span>Em pagamento</span>
+            <span>{{ moeda(emPagamento()) }}</span>
+          </li>
+          <li class="flex items-center justify-between gap-4">
+            <span class="flex items-center gap-3"><span class="h-2.5 w-2.5 rounded-full bg-[#D98F86]"></span>A pagar</span>
+            <span>{{ moeda(naoIniciado()) }}</span>
+          </li>
+        </ul>
+      </div>
+
+      @if (comprometidoPct() >= 90) {
+        <a routerLink="/despesas" class="mt-6 flex items-center gap-3 rounded-xl bg-areia/70 px-4 py-3 text-sm text-carvao transition hover:bg-areia">
+          <svg class="h-5 w-5 shrink-0 text-[#E0A23A]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20H2zM11 10v4.5h2V10zm0 6v2h2v-2z"/></svg>
+          <span class="flex-1">
+            <span class="block">Você está com {{ comprometidoPct() }}% do orçamento comprometido.</span>
+            <span class="block text-carvao/70">Fique de olho nas próximas despesas!</span>
+          </span>
+          <svg class="h-4 w-4 text-carvao/60" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      }
+    </article>
+
+    <!-- Próximas parcelas -->
+    <article class="cartao">
+      <div class="flex items-center justify-between">
+        <h2 class="font-titulo text-2xl text-carvao">Próximas parcelas</h2>
+        <a routerLink="/parcelas" class="flex items-center gap-1 text-xs text-carvao/70 transition hover:text-carvao">
+          Ver todas
+          <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <ul class="mt-6 space-y-6">
+        @for (parcela of parcelas(); track parcela.descricao) {
+          <li class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="mt-1.5 h-3 w-3 shrink-0 rounded-full" [style.background]="parcela.cor"></span>
+              <div>
+                <p class="text-[15px] text-carvao">{{ parcela.descricao }}</p>
+                <p class="mt-0.5 text-sm text-carvao/60">{{ parcela.vencimento }}</p>
+              </div>
+            </div>
+            <span class="text-[15px] font-medium text-carvao">{{ moeda(parcela.valor) }}</span>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <!-- Próximos compromissos -->
+    <article class="cartao">
+      <div class="flex items-center justify-between">
+        <h2 class="font-titulo text-2xl text-carvao">Próximos compromissos</h2>
+        <a routerLink="/agenda" class="flex items-center gap-1 text-xs text-carvao/70 transition hover:text-carvao">
+          Ver todas
+          <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <ul class="mt-6 space-y-6">
+        @for (compromisso of compromissos(); track compromisso.titulo) {
+          <li class="flex items-start gap-4">
+            @if (compromisso.icone === 'calendario') {
+              <svg class="mt-1 h-6 w-6 shrink-0 text-carvao" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            } @else {
+              <svg class="mt-1 h-6 w-6 shrink-0 text-carvao" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>
+            }
+            <div>
+              <p class="text-[15px] font-medium text-carvao">{{ compromisso.titulo }}</p>
+              <p class="mt-0.5 text-sm text-carvao/70">{{ compromisso.quando }}</p>
+              <p class="text-sm text-carvao/60">{{ compromisso.local }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    </article>
+  </section>
+
+  <!-- ========== LINHA 3 ========== -->
+  <section class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1.5fr_1fr]">
+
+    <!-- Gastos por categoria -->
+    <article class="cartao">
+      <h2 class="font-titulo text-2xl text-carvao">Gastos por categoria</h2>
+
+      <div class="mt-5 flex flex-wrap items-center gap-6">
+        <svg viewBox="0 0 100 100" class="h-32 w-32 shrink-0 -rotate-90" role="img" aria-label="Gastos por categoria">
+          @for (segmento of segmentos(); track segmento.nome) {
+            <circle
+              cx="50" cy="50" r="38" fill="none" stroke-width="22"
+              pathLength="100"
+              [attr.stroke]="segmento.cor"
+              [attr.stroke-dasharray]="segmento.tracejado"
+              [attr.stroke-dashoffset]="segmento.deslocamento"
+            />
+          }
+        </svg>
+
+        <ul class="min-w-32 flex-1 space-y-3 text-[15px] text-carvao">
+          @for (categoria of categorias(); track categoria.nome) {
+            <li class="flex items-center justify-between gap-4">
+              <span class="flex items-center gap-3">
+                <span class="h-2.5 w-2.5 rounded-full" [style.background]="categoria.cor"></span>
+                {{ categoria.nome }}
+              </span>
+              <span>{{ categoria.percentual }}%</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </article>
+
+    <!-- Seu casamento -->
+    <article class="cartao relative isolate overflow-hidden pb-44">
+      <img src="card-casamento.png" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center" />
+      <div class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-creme/90 via-creme/60 to-transparent" aria-hidden="true"></div>
+      <div class="flex items-center justify-between">
+        <h2 class="font-titulo text-2xl text-carvao">Seu casamento</h2>
+        <button type="button" (click)="abrirEdicaoCasamento()" class="flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-xs text-carvao shadow-sm transition hover:bg-white">
+          <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>
+          Editar
+        </button>
+      </div>
+
+      <ul class="mt-6 space-y-6">
+        <li class="flex items-start gap-4">
+          <svg class="mt-1 h-6 w-6 shrink-0 text-carvao" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+          <div>
+            <p class="text-lg font-medium text-carvao">{{ dataFormatada() }}</p>
+            <p class="text-sm text-carvao/70">{{ diaDaSemana() }}</p>
+          </div>
+        </li>
+        <li class="flex items-start gap-4">
+          <svg class="mt-1 h-6 w-6 shrink-0 text-carvao" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.5-6.5-11a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+          <div>
+            @if (local().nome || local().cidade) {
+              <p class="text-lg font-medium text-carvao">{{ local().nome || local().cidade }}</p>
+              @if (local().nome && local().cidade) {
+                <p class="text-sm text-carvao/70">{{ local().cidade }}</p>
+              }
+            } @else {
+              <p class="text-lg font-medium text-carvao/60">Local não informado</p>
+            }
+          </div>
+        </li>
+      </ul>
+    </article>
+
+    <!-- Plano Premium -->
+    <article class="relative flex flex-col items-center overflow-hidden rounded-3xl bg-linear-to-br from-[#C9A05A] via-dourado to-[#9C7330] p-8 text-center text-white shadow-[0_20px_50px_-20px_rgba(187,139,68,0.8)]">
+      <svg class="h-9 w-9 text-white" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 8 4.5 4 4-6 4 6 4.5-4-1.5 10h-14z"/></svg>
+      <h2 class="mt-2 font-titulo text-2xl">Plano Premium</h2>
+      <p class="mt-3 text-sm text-white/90">Tenha controle total da sua organização, sem limites.</p>
+
+      <ul class="mt-5 space-y-2.5 text-left text-sm">
+        @for (beneficio of beneficiosPremium; track beneficio) {
+          <li class="flex items-center gap-2.5">
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            {{ beneficio }}
+          </li>
+        }
+      </ul>
+
+      <a routerLink="/plano" class="mt-auto rounded-full bg-white px-6 py-3 text-sm font-medium text-[#8A6A1E] transition hover:bg-creme focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+        Conheça os planos
+        <span aria-hidden="true">→</span>
+      </a>
+    </article>
+  </section>
+
+  @if (editandoCasamento()) {
+    <app-casamento-modal
+      [dados]="casamento()"
+      [salvando]="salvandoCasamento()"
+      [erro]="erroCasamento()"
+      (cancelar)="fecharEdicaoCasamento()"
+      (salvar)="salvarCasamento($event)"
+    />
+  }
+</div>
