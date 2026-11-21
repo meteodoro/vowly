@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,6 @@ using Vowly.Api.Data;
 using Vowly.Api.Dtos.Comum;
 using Vowly.Api.Middleware;
 using Vowly.Api.Models;
-using Vowly.Api.Services;
 using Vowly.Api.Repositories.Casamentos;
 using Vowly.Api.Repositories.Comum;
 using Vowly.Api.Services.Casamentos;
@@ -29,6 +29,7 @@ using Vowly.Api.Services.Dashboard;
 using Vowly.Api.Services.Relatorios;
 using Vowly.Api.Services.Auth;
 using Vowly.Api.Services.Comum;
+using Vowly.Api.Services.Email;
 
 namespace Vowly.Api;
 
@@ -51,7 +52,8 @@ public class Program
                 options.Password.RequireNonAlphanumeric = false;
             })
             .AddRoles<IdentityRole>()
-            .AddEntityFrameworkStores<AppDbContext>();
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders();
 
         var chaveJwt = builder.Configuration["Jwt:Key"]
                        ?? throw new InvalidOperationException("Jwt:Key não configurada. Use dotnet user-secrets.");
@@ -77,6 +79,7 @@ public class Program
 
         builder.Services.Configure<OpcoesPlano>(builder.Configuration.GetSection(OpcoesPlano.Secao));
         builder.Services.Configure<OpcoesEmpresa>(builder.Configuration.GetSection(OpcoesEmpresa.Secao));
+        builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));
 
         // Repositórios
         builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -100,9 +103,24 @@ public class Program
         builder.Services.AddScoped<IResumoFinanceiroService, ResumoFinanceiroService>();
         builder.Services.AddScoped<ICompromissoService, CompromissoService>();
         builder.Services.AddScoped<IRelatorioEmpresaService, RelatorioEmpresaService>();
+        
+        if (builder.Environment.IsDevelopment())
+            builder.Services.AddScoped<IEmailService, LogEmailService>();
+        else
+            builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddProblemDetails();
+        
+        // Limite de tentativas: 5 pedidos a cada 15 minutos por IP nos dois endpoints
+        builder.Services.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            o.AddPolicy("recuperacao-senha", contexto =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    contexto.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(15) }));
+        });
 
         builder.Services.AddControllers()
             .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
@@ -145,6 +163,8 @@ public class Program
 
         app.UseAuthentication();
         app.UseAuthorization();
+        
+        app.UseRateLimiter();
 
         app.MapControllers();
 

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Vowly.Api.Dtos.Auth;
 using Vowly.Api.Services.Auth;
 
@@ -20,5 +21,21 @@ public class AuthController(IAuthService authService) : VowlyControllerBase
     {
         var r = await authService.LoginAsync(request);
         return r.Sucesso ? Ok(r.Valor) : Erro(r.Erro, r.Mensagem);
+    }
+    
+    [HttpPost("esqueci-senha")]
+    [EnableRateLimiting("recuperacao-senha")]
+    public async Task<IActionResult> EsqueciSenha(EsqueciSenhaRequest request)
+    {
+        await authService.EsqueciSenhaAsync(request);
+        return NoContent();
+    }
+
+    [HttpPost("redefinir-senha")]
+    [EnableRateLimiting("recuperacao-senha")]
+    public async Task<IActionResult> RedefinirSenha(RedefinirSenhaRequest request)
+    {
+        var r = await authService.RedefinirSenhaAsync(request);
+        return r.Sucesso ? NoContent() : Erro(r.Erro, r.Mensagem);
     }
 }
