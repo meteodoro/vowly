@@ -1,0 +1,161 @@
+﻿<div class="relative isolate p-6 sm:p-8">
+
+  <!-- Flores decorativas -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 overflow-hidden
+            [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
+       aria-hidden="true">
+    <img src="cabecalho.png" alt=""
+         class="absolute right-0 top-0 h-full w-full object-cover object-center opacity-70
+              [mask-image:linear-gradient(to_left,black_55%,transparent_95%)]
+              lg:w-4/5" />
+  </div>
+
+  <!-- ========== CABEÇALHO ========== -->
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="font-titulo text-4xl text-carvao sm:text-5xl">Parcelas e vencimentos</h1>
+      <p class="mt-2 text-[16px] text-carvao/80">Veja o que vence em cada mês e marque o que já foi pago.</p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      @if (!noMesAtual()) {
+        <button type="button" (click)="irParaHoje()" class="text-sm text-dourado underline underline-offset-2 hover:opacity-80">
+          Ir para hoje
+        </button>
+      }
+      <div class="flex items-center gap-1 rounded-full bg-white/70 p-1 shadow-sm">
+        <button type="button" (click)="mesAnterior()" aria-label="Mês anterior" class="grid h-10 w-10 place-items-center rounded-full text-carvao transition hover:bg-areia">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <span class="min-w-40 px-2 text-center text-[15px] text-carvao" aria-live="polite">{{ rotuloMes() }}</span>
+        <button type="button" (click)="proximoMes()" aria-label="Próximo mês" class="grid h-10 w-10 place-items-center rounded-full text-carvao transition hover:bg-areia">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== RESUMO DO MÊS ========== -->
+  <section class="cartao mt-8 grid gap-6 sm:grid-cols-3" aria-label="Resumo do mês">
+    <div>
+      <p class="text-sm text-carvao/70">Total do mês</p>
+      <p class="mt-1 text-[24px] font-semibold text-carvao">{{ moeda(resumo().total) }}</p>
+    </div>
+    <div>
+      <p class="text-sm text-carvao/70">Pago</p>
+      <p class="mt-1 text-[24px] font-semibold text-[#5F7048]">{{ moeda(resumo().pago) }}</p>
+    </div>
+    <div>
+      <p class="text-sm text-carvao/70">A pagar</p>
+      <p class="mt-1 text-[24px] font-semibold text-carvao">{{ moeda(resumo().aPagar) }}</p>
+      @if (resumo().atrasadas > 0) {
+        <p class="mt-1 text-sm text-[#A8564C]">
+          {{ resumo().atrasadas }} {{ resumo().atrasadas === 1 ? 'parcela atrasada' : 'parcelas atrasadas' }}
+        </p>
+      }
+    </div>
+  </section>
+
+  <!-- ========== FAIXA DE DIAS ========== -->
+  <section class="cartao mt-4" aria-label="Dias do mês">
+    <div class="flex gap-1 overflow-x-auto pb-1" role="group">
+      @for (dia of dias(); track dia.iso) {
+        <button
+          type="button"
+          (click)="selecionarDia(dia.iso)"
+          [attr.aria-pressed]="dia.iso === diaSelecionado()"
+          [attr.aria-label]="dia.quantidade ? 'Dia ' + dia.dia + ', ' + dia.quantidade + ' vencimento(s)' : 'Dia ' + dia.dia"
+          [class]="classeDia(dia.iso)"
+          class="flex w-11 shrink-0 flex-col items-center rounded-xl py-2 transition"
+        >
+          <span class="text-xs opacity-70">{{ dia.letra }}</span>
+          <span class="text-[15px] font-medium">{{ dia.dia }}</span>
+          <span class="mt-1 h-1.5 w-1.5 rounded-full bg-current" [class.opacity-0]="dia.quantidade === 0"></span>
+        </button>
+      }
+    </div>
+    <p class="mt-2 text-xs text-carvao/60">Os pontos marcam os dias com vencimento. Toque em um dia para ver só as parcelas dele.</p>
+  </section>
+
+  <!-- ========== LISTA ========== -->
+  <section class="cartao mt-4">
+
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por situação">
+      @for (filtro of filtros; track filtro.valor) {
+        <button
+          type="button"
+          (click)="mudarFiltro(filtro.valor)"
+          [attr.aria-pressed]="filtro.valor === filtroStatus()"
+          [class]="classeFiltro(filtro.valor)"
+          class="rounded-full px-4 py-2 text-sm transition"
+        >
+          {{ filtro.rotulo }}
+        </button>
+      }
+    </div>
+
+    @if (erro()) {
+      <p class="mt-4 text-sm text-atrasado" role="alert">{{ erro() }}</p>
+    }
+
+    <ul class="mt-5 space-y-3">
+      @for (parcela of visiveis(); track parcela.id) {
+        <li [class]="classeCartao(parcela)" class="flex flex-wrap items-center gap-4 rounded-2xl border p-4">
+
+          <span class="hidden h-11 w-11 shrink-0 place-items-center rounded-full bg-white/70 text-carvao/80 sm:grid">
+            @if (parcela.paga) {
+              <svg class="h-5 w-5 text-[#5F7048]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.6 2.6 4.6-5.3"/></svg>
+            } @else {
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            }
+          </span>
+
+          <div class="min-w-0 flex-1">
+            <p class="text-[16px] font-medium text-carvao">{{ parcela.descricao }} – {{ parcela.numero }}ª parcela</p>
+            <p class="mt-0.5 text-sm text-carvao/70">{{ textoVencimento(parcela) }} · {{ parcela.numero }} de {{ parcela.totalParcelas }}</p>
+          </div>
+
+          <div class="flex flex-col items-end gap-1.5">
+            <span class="text-[17px] font-semibold text-carvao">{{ moeda(parcela.valor) }}</span>
+            <span class="hidden whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium sm:inline-block" [class]="classeBadge(parcela)">
+              {{ rotuloStatus(parcela) }}
+            </span>
+          </div>
+
+          <div class="flex w-full items-center justify-between sm:w-auto sm:min-w-44 sm:justify-end">
+            <span class="inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium sm:hidden" [class]="classeBadge(parcela)">
+              {{ rotuloStatus(parcela) }}
+            </span>
+            @if (parcela.paga) {
+              <button
+                type="button"
+                (click)="alterarPagamento(parcela, false)"
+                [disabled]="processando() !== null"
+                class="text-sm text-carvao/70 underline underline-offset-2 transition hover:text-carvao disabled:opacity-50"
+              >
+                Desfazer
+              </button>
+            } @else {
+              <button
+                type="button"
+                (click)="alterarPagamento(parcela, true)"
+                [disabled]="processando() !== null"
+                class="rounded-full border border-dourado px-5 py-2 text-sm font-medium text-dourado transition hover:bg-dourado hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50"
+              >
+                {{ processando() === parcela.id ? 'Salvando...' : 'Marcar como paga' }}
+              </button>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="py-12 text-center text-carvao/70">
+          @if (carregando()) {
+            Carregando parcelas...
+          } @else {
+            Nenhuma parcela encontrada.
+          }
+        </li>
+      }
+    </ul>
+  </section>
+</div>

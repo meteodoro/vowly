@@ -1,0 +1,175 @@
+﻿<div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-carvao/40 p-4 backdrop-blur-[2px]" (click)="cancelar.emit()">
+
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-fornecedor"
+    (click)="$event.stopPropagation()"
+    class="animate-aparecer motion-reduce:animate-none my-auto w-full max-w-xl rounded-2xl bg-creme p-6 shadow-[0_30px_80px_-20px_rgba(74,71,68,0.45)] sm:p-8"
+  >
+    <div class="flex items-center justify-between">
+      <h2 id="titulo-fornecedor" class="font-titulo text-2xl text-carvao">{{ editando ? 'Editar fornecedor' : 'Novo fornecedor' }}</h2>
+      <button type="button" (click)="cancelar.emit()" aria-label="Fechar" class="grid h-8 w-8 place-items-center rounded-full text-carvao/70 transition hover:bg-areia hover:text-carvao">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <form (submit)="enviar($event)" class="mt-6 space-y-4" novalidate>
+
+      <label class="block text-sm text-carvao/80">
+        Nome
+        <input #campoNome type="text" maxlength="100" placeholder="Ex.: Buffet Bella Ve"
+               [value]="nome()" (input)="nome.set(valor($event))"
+               class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+      </label>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block text-sm text-carvao/80">
+          Categoria
+          <select (change)="categoria.set(valor($event))" class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
+            @for (opcao of categorias; track opcao) {
+              <option [value]="opcao" [selected]="opcao === categoria()">{{ opcao }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="block text-sm text-carvao/80">
+          Situação
+          <select (change)="status.set($any(valor($event)))" class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
+            @for (opcao of statusOpcoes; track opcao.valor) {
+              <option [value]="opcao.valor" [selected]="opcao.valor === status()">{{ opcao.rotulo }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block text-sm text-carvao/80">
+          Contato <span class="text-carvao/50">(opcional)</span>
+          <input type="text" maxlength="100" placeholder="Nome da pessoa"
+                 [value]="contato()" (input)="contato.set(valor($event))"
+                 class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+        </label>
+
+        <label class="block text-sm text-carvao/80">
+          Telefone <span class="text-carvao/50">(opcional)</span>
+          <input type="tel" maxlength="20" placeholder="(47) 99999-9999"
+                 [value]="telefone()" (input)="telefone.set(valor($event))"
+                 class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+        </label>
+      </div>
+
+      <label class="block text-sm text-carvao/80">
+        E-mail <span class="text-carvao/50">(opcional)</span>
+        <input type="email" maxlength="120" placeholder="contato@fornecedor.com"
+               [value]="email()" (input)="email.set(valor($event))"
+               class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+      </label>
+
+      <label class="block text-sm text-carvao/80">
+        Observações <span class="text-carvao/50">(opcional)</span>
+        <textarea rows="3" maxlength="500" placeholder="Valores combinados, prazos, detalhes do contrato..."
+                  [value]="observacoes()" (input)="observacoes.set(valor($event))"
+                  class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 resize-none text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20"></textarea>
+      </label>
+
+      <!-- Orçamento e avaliação (usados na comparação) -->
+      <section class="space-y-4 border-t border-bege/60 pt-5" aria-label="Orçamento e avaliação">
+        <h3 class="font-titulo text-lg text-carvao">Orçamento e avaliação</h3>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block text-sm text-carvao/80">
+            Valor total orçado <span class="text-carvao/50">(R$)</span>
+            <input type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"
+                   [value]="valorOrcado()" (input)="valorOrcado.set(valor($event))"
+                   class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+          </label>
+
+          <label class="block text-sm text-carvao/80">
+            Condições de pagamento
+            <input type="text" maxlength="120" placeholder="Ex.: 30% de entrada + 5x"
+                   [value]="condicoes()" (input)="condicoes.set(valor($event))"
+                   class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+          </label>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <p class="text-sm text-carvao/80">Prós</p>
+            <div class="mt-1.5 flex gap-2">
+              <input type="text" maxlength="100" placeholder="Ex.: Bolo incluso" aria-label="Prós"
+                     [value]="rascunho.pros()" (input)="rascunho.pros.set(valor($event))" (keydown.enter)="adicionar('pros', $event)"
+                     class="min-w-0 flex-1 rounded-xl border border-bege/70 bg-white/50 px-4 py-2.5 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+              <button type="button" (click)="adicionar('pros')" class="shrink-0 rounded-xl border border-bege px-3 text-sm text-carvao transition hover:bg-areia">Adicionar</button>
+            </div>
+            <ul class="mt-2 space-y-1.5">
+              @for (item of itens('pros'); track $index) {
+                <li class="flex items-start gap-2 rounded-lg bg-[#A7B88F]/25 px-3 py-1.5 text-sm text-carvao">
+                  <span class="min-w-0 flex-1 break-words">{{ item }}</span>
+                  <button type="button" (click)="remover('pros', $index)" aria-label="Remover" class="text-carvao/60 transition hover:text-carvao">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+          <div>
+            <p class="text-sm text-carvao/80">Contras</p>
+            <div class="mt-1.5 flex gap-2">
+              <input type="text" maxlength="100" placeholder="Ex.: Garçons à parte" aria-label="Contras"
+                     [value]="rascunho.contras()" (input)="rascunho.contras.set(valor($event))" (keydown.enter)="adicionar('contras', $event)"
+                     class="min-w-0 flex-1 rounded-xl border border-bege/70 bg-white/50 px-4 py-2.5 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+              <button type="button" (click)="adicionar('contras')" class="shrink-0 rounded-xl border border-bege px-3 text-sm text-carvao transition hover:bg-areia">Adicionar</button>
+            </div>
+            <ul class="mt-2 space-y-1.5">
+              @for (item of itens('contras'); track $index) {
+                <li class="flex items-start gap-2 rounded-lg bg-[#D98F86]/20 px-3 py-1.5 text-sm text-carvao">
+                  <span class="min-w-0 flex-1 break-words">{{ item }}</span>
+                  <button type="button" (click)="remover('contras', $index)" aria-label="Remover" class="text-carvao/60 transition hover:text-carvao">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Documentos (só depois que o fornecedor existe) -->
+      <section class="border-t border-bege/60 pt-5" aria-label="Documentos do fornecedor">
+        @if (fornecedor; as atual) {
+          <app-documentos-fornecedor [fornecedorId]="atual.id" />
+        } @else {
+          <p class="text-sm text-carvao/70">Salve o fornecedor para poder anexar contratos e orçamentos.</p>
+        }
+      </section>
+
+      @if (erroLocal() ?? erro) {
+        <p class="text-sm text-atrasado" role="alert">{{ erroLocal() ?? erro }}</p>
+      }
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div>
+          @if (editando) {
+            <button type="button" (click)="pedirExclusao()" [disabled]="salvando"
+                    [class]="confirmandoExclusao() ? 'bg-[#D98F86] text-white hover:opacity-90' : 'text-[#A8564C] hover:bg-[#D98F86]/15'"
+                    class="rounded-full px-4 py-3 text-[15px] transition disabled:opacity-50">
+              {{ confirmandoExclusao() ? 'Confirmar exclusão' : 'Excluir' }}
+            </button>
+          }
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" (click)="cancelar.emit()" [disabled]="salvando"
+                  class="rounded-full border border-bege px-6 py-3 text-[15px] text-carvao transition hover:bg-areia disabled:opacity-50">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="salvando"
+                  class="rounded-full bg-dourado px-8 py-3 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
+            {{ salvando ? 'Salvando...' : 'Salvar' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -11,11 +11,13 @@
   signal,
 } from '@angular/core';
 import { Compromisso, DadosCompromisso } from '../../core/models/compromisso.model';
+import { ConfirmarExclusaoModal } from '../compartilhado/confirmar-exclusao.modal';
 
 // Modal para criar, editar e excluir um compromisso.
 @Component({
   selector: 'app-compromisso-modal',
   standalone: true,
+  imports: [ConfirmarExclusaoModal],
   templateUrl: './compromisso.modal.html',
 })
 export class CompromissoModal implements OnInit, AfterViewInit {
@@ -59,8 +61,10 @@ export class CompromissoModal implements OnInit, AfterViewInit {
     this.campoTitulo?.nativeElement.focus();
   }
 
+  // Com a confirmação de exclusão aberta, o Esc fecha só ela (e não o formulário).
   @HostListener('document:keydown.escape')
   protected aoApertarEsc(): void {
+    if (this.confirmandoExclusao()) return;
     this.cancelar.emit();
   }
 
@@ -79,12 +83,17 @@ export class CompromissoModal implements OnInit, AfterViewInit {
     });
   }
 
-  /** A exclusão pede um segundo clique para evitar apagar sem querer. */
+  /** "Excluir" abre a confirmação; só "Excluir" lá dentro dispara a exclusão de verdade. */
   protected pedirExclusao(): void {
-    if (!this.confirmandoExclusao()) {
-      this.confirmandoExclusao.set(true);
-      return;
-    }
+    this.confirmandoExclusao.set(true);
+  }
+
+  protected cancelarExclusao(): void {
+    if (this.salvando) return;
+    this.confirmandoExclusao.set(false);
+  }
+
+  protected confirmarExclusao(): void {
     this.excluir.emit();
   }
 

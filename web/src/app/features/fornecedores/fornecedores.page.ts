@@ -7,6 +7,7 @@ import { FornecedoresService } from '../../core/fornecedores/fornecedores.servic
 import { linkWhatsapp } from '../../core/fornecedores/fornecedores.util';
 import { NovaDespesa } from '../../core/models/despesa.model';
 import { DadosFornecedor, Fornecedor, STATUS_FORNECEDOR, StatusFornecedor } from '../../core/models/fornecedor.model';
+import { ConfirmarExclusaoModal } from '../compartilhado/confirmar-exclusao.modal';
 import { ComparacaoFornecedores } from './comparacao-fornecedores';
 import { ContratarFornecedorModal } from './contratar-fornecedor.modal';
 import { FornecedorModal } from './fornecedor.modal';
@@ -29,7 +30,7 @@ const CLASSE_STATUS: Record<StatusFornecedor, string> = {
 @Component({
   selector: 'app-fornecedores',
   standalone: true,
-  imports: [RouterLink, FornecedorModal, ComparacaoFornecedores, ContratarFornecedorModal],
+  imports: [RouterLink, FornecedorModal, ComparacaoFornecedores, ContratarFornecedorModal, ConfirmarExclusaoModal],
   templateUrl: './fornecedores.page.html',
 })
 export class FornecedoresPage {
@@ -53,6 +54,19 @@ export class FornecedoresPage {
   protected readonly emEdicao = signal<Fornecedor | null>(null);
   protected readonly salvando = signal(false);
   protected readonly erroModal = signal<string | null>(null);
+
+  // Confirmação de exclusão (abre por cima do modal de edição).
+  protected readonly confirmandoExclusao = signal(false);
+  protected readonly excluindo = signal(false);
+  protected readonly erroExclusao = signal<string | null>(null);
+
+  protected readonly mensagemExclusao = computed(() => {
+    const f = this.emEdicao();
+    if (!f) return '';
+    const extra =
+      f.status === 'contratado' ? ' A despesa criada na contratação continua em Despesas.' : '';
+    return `“${f.nome}” e os documentos anexados serão removidos.${extra} Essa ação não pode ser desfeita.`;
+  });
 
   protected readonly visiveis = computed(() => {
     const texto = this.busca().trim().toLowerCase();
@@ -131,7 +145,7 @@ export class FornecedoresPage {
   }
 
   protected fecharModal(): void {
-    if (this.salvando()) return;
+    if (this.salvando() || this.confirmandoExclusao()) return;
     this.modalAberto.set(false);
   }
 
@@ -156,22 +170,35 @@ export class FornecedoresPage {
     });
   }
 
-  protected excluir(): void {
+  /** Botão "Excluir" do modal de edição: pede confirmação antes de apagar. */
+  protected pedirExclusao(): void {
+    if (!this.emEdicao() || this.salvando()) return;
+    this.erroExclusao.set(null);
+    this.confirmandoExclusao.set(true);
+  }
+
+  protected cancelarExclusao(): void {
+    if (this.excluindo()) return;
+    this.confirmandoExclusao.set(false);
+  }
+
+  protected confirmarExclusao(): void {
     const atual = this.emEdicao();
-    if (!atual || this.salvando()) return;
-    this.salvando.set(true);
-    this.erroModal.set(null);
+    if (!atual || this.excluindo()) return;
+    this.excluindo.set(true);
+    this.erroExclusao.set(null);
 
     this.fornecedoresService
       .excluir(atual.id)
-      .pipe(finalize(() => this.salvando.set(false)))
+      .pipe(finalize(() => this.excluindo.set(false)))
       .subscribe({
         next: () => {
           this.fornecedores.update((lista) => lista.filter((f) => f.id !== atual.id));
           this.idsSelecionados.update((ids) => ids.filter((id) => id !== atual.id));
+          this.confirmandoExclusao.set(false);
           this.modalAberto.set(false);
         },
-        error: (erro: unknown) => this.erroModal.set(mensagemDeErro(erro)),
+        error: (erro: unknown) => this.erroExclusao.set(mensagemDeErro(erro)),
       });
   }
 

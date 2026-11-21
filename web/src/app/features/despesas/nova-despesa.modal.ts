@@ -1,5 +1,5 @@
-﻿import {AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild, computed, signal,} from '@angular/core';
-import { CATEGORIAS, NovaDespesa } from '../../core/models/despesa.model';
+﻿import {AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild, computed, signal, OnInit } from '@angular/core';
+import { CATEGORIAS, NovaDespesa, Despesa } from '../../core/models/despesa.model';
 import { formatarData, gerarParcelas } from '../../core/despesas/parcelas.util';
 
 const MAX_PARCELAS = 60;
@@ -11,7 +11,9 @@ const VALOR_MAXIMO = 999_999_999.99;
   standalone: true,
   templateUrl: './nova-despesa.modal.html',
 })
-export class NovaDespesaModal implements AfterViewInit {
+export class NovaDespesaModal implements OnInit, AfterViewInit {
+  /** Quando informada, o modal edita essa despesa em vez de criar uma nova. */
+  @Input() despesa: Despesa | null = null;
   @Input() salvando = false;
   @Input() erro: string | null = null;
   @Output() cancelar = new EventEmitter<void>();
@@ -28,6 +30,7 @@ export class NovaDespesaModal implements AfterViewInit {
   protected readonly numParcelas = signal('3');
   protected readonly primeiroVencimento = signal('');
   protected readonly erroLocal = signal<string | null>(null);
+  protected readonly status = signal<'a_pagar' | 'paga'>('a_pagar');
 
   /** Parcelas que serão criadas, atualizadas enquanto a pessoa digita. */
   protected readonly parcelasGeradas = computed(() => {
@@ -43,6 +46,27 @@ export class NovaDespesaModal implements AfterViewInit {
     return gerarParcelas(total, quantidade, data);
   });
 
+  protected get editando(): boolean {
+    return this.despesa !== null;
+  }
+
+  /** O status só é escolhido à mão em despesas à vista; nas parceladas ele segue as parcelas. */
+  protected get statusEditavel(): boolean {
+    return this.despesa ? this.despesa.parcelas === 1 : !this.parcelar();
+  }
+
+  ngOnInit(): void {
+    const despesa = this.despesa;
+    if (!despesa) return;
+
+    this.descricao.set(despesa.descricao);
+    this.categoria.set(despesa.categoria);
+    this.valorTotal.set(String(despesa.valor));
+    this.parcelar.set(false); // o parcelamento não é alterado na edição
+    this.primeiroVencimento.set(despesa.vencimento);
+    this.status.set(despesa.status === 'paga' ? 'paga' : 'a_pagar'); // "atrasada" é só uma a pagar vencida
+  }
+
   ngAfterViewInit(): void {
     this.campoDescricao?.nativeElement.focus();
   }
@@ -57,7 +81,7 @@ export class NovaDespesaModal implements AfterViewInit {
     this.erroLocal.set(null);
 
     const valor = Number(this.valorTotal());
-    const quantidade = this.parcelar() ? Number(this.numParcelas()) : 1;
+    const quantidade = this.despesa ? this.despesa.parcelas : this.parcelar() ? Number(this.numParcelas()) : 1;
 
     if (!this.descricao().trim()) return this.erroLocal.set('Informe a descrição.');
     if (!this.categoria()) return this.erroLocal.set('Escolha a categoria.');
@@ -74,6 +98,7 @@ export class NovaDespesaModal implements AfterViewInit {
       valorTotal: valor,
       parcelas: quantidade,
       primeiroVencimento: this.primeiroVencimento(),
+      status: this.statusEditavel ? this.status() : undefined,
     });
   }
 

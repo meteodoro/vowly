@@ -1,6 +1,8 @@
-﻿import { Injectable } from '@angular/core';
+﻿import { inject, Injectable} from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import {Despesa, NovaDespesa, StatusDespesa } from '../models/despesa.model';
+import { Despesa, NovaDespesa, StatusDespesa } from '../models/despesa.model';
+import { ParcelasService } from '../parcelas/parcelas.service';
+
 
 
 // Dados de exemplo. TODO: trocar pelas chamadas HttpClient quando a API estiver pronta
@@ -24,6 +26,8 @@ const EXEMPLOS: Despesa[] = [
 export class DespesasService {
   private readonly banco: Despesa[] = [...EXEMPLOS];
   private proximoId = 100;
+  private readonly parcelasService = inject(ParcelasService);
+
 
   listar(): Observable<Despesa[]> {
     return of([...this.banco]);
@@ -62,6 +66,14 @@ export class DespesasService {
     };
     this.banco[indice] = atualizada;
     return of(atualizada);
+  }
+
+  excluir(id: number): Observable<void> {
+    const indice = this.banco.findIndex((d) => d.id === id);
+    if (indice === -1) return throwError(() => new Error('Despesa não encontrada.'));
+    this.banco.splice(indice, 1);
+    this.parcelasService.removerDaDespesa(id);
+    return of(void 0);
   }
 
   /** "Atrasada" é automático: não está paga e o vencimento já passou. A API deve fazer o mesmo. */

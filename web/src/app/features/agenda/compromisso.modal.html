@@ -52,9 +52,8 @@
         <div>
           @if (editando) {
             <button type="button" (click)="pedirExclusao()" [disabled]="salvando"
-                    [class]="confirmandoExclusao() ? 'bg-[#D98F86] text-white hover:opacity-90' : 'text-[#A8564C] hover:bg-[#D98F86]/15'"
-                    class="rounded-full px-4 py-3 text-[15px] transition disabled:opacity-50">
-              {{ confirmandoExclusao() ? 'Confirmar exclusão' : 'Excluir' }}
+                    class="rounded-full px-4 py-3 text-[15px] text-[#A8564C] transition hover:bg-[#D98F86]/15 disabled:opacity-50">
+              Excluir
             </button>
           }
         </div>
@@ -73,3 +72,13 @@
     </form>
   </div>
 </div>
+
+@if (confirmandoExclusao()) {
+  <app-confirmar-exclusao
+    titulo="Excluir compromisso?"
+    [mensagem]="'“' + titulo() + '” será removido da agenda. Essa ação não pode ser desfeita.'"
+    [excluindo]="salvando"
+    [erro]="erro"
+    (cancelar)="cancelarExclusao()"
+    (confirmar)="confirmarExclusao()" />
+}

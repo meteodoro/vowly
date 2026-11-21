@@ -1,0 +1,143 @@
+﻿<div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-carvao/40 p-4 backdrop-blur-[2px] sm:items-center" (click)="!escolhendo && fechar.emit()">
+
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-comparacao"
+    (click)="$event.stopPropagation()"
+    class="animate-aparecer motion-reduce:animate-none my-auto w-full max-w-4xl rounded-2xl bg-creme p-6 shadow-[0_30px_80px_-20px_rgba(74,71,68,0.45)] sm:p-8"
+  >
+    <!-- Cabeçalho -->
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 id="titulo-comparacao" class="font-titulo text-2xl text-carvao sm:text-3xl">Comparar fornecedores</h2>
+        <p class="mt-1 text-sm text-carvao/70">{{ primeiro.categoria }}</p>
+      </div>
+      <button type="button" (click)="fechar.emit()" [disabled]="escolhendo" aria-label="Fechar comparação"
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-carvao/70 transition hover:bg-areia hover:text-carvao disabled:opacity-50">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <!-- Colunas -->
+    <div class="mt-6 grid gap-4 md:grid-cols-2">
+      @for (fornecedor of colunas; track fornecedor.id; let i = $index) {
+        <article class="cartao flex flex-col" [class]="comparacao.menor === i ? 'ring-1 ring-[#A7B88F]' : ''">
+
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="truncate font-titulo text-xl text-carvao">{{ fornecedor.nome }}</h3>
+              @if (fornecedor.contato) {
+                <p class="mt-0.5 text-sm text-carvao/70">{{ fornecedor.contato }}</p>
+              }
+            </div>
+            <span [class]="classeStatus(fornecedor.status)" class="shrink-0 rounded-full px-3 py-1 text-xs font-medium">
+              {{ rotuloStatus(fornecedor.status) }}
+            </span>
+          </div>
+
+          <!-- Valor -->
+          <div class="mt-5">
+            <p class="text-xs uppercase tracking-wide text-carvao/60">Valor total</p>
+            @if (fornecedor.valorOrcado !== null) {
+              <p class="mt-1 text-3xl font-semibold text-carvao">{{ moeda(fornecedor.valorOrcado) }}</p>
+
+              @if (comparacao.situacao === 'diferente') {
+                @if (comparacao.menor === i) {
+                  <p class="mt-2 inline-block rounded-full bg-[#A7B88F]/30 px-3 py-1 text-xs font-medium text-[#4F6038]">
+                    Mais barato • {{ moeda(comparacao.diferenca) }} a menos ({{ comparacao.percentual }}%)
+                  </p>
+                } @else {
+                  <p class="mt-2 text-xs text-carvao/70">{{ moeda(comparacao.diferenca) }} a mais ({{ comparacao.percentual }}%)</p>
+                }
+              } @else if (comparacao.situacao === 'igual') {
+                <p class="mt-2 text-xs text-carvao/70">Mesmo valor nos dois</p>
+              }
+            } @else {
+              <p class="mt-1 text-[15px] text-carvao/60">Valor não informado</p>
+            }
+          </div>
+
+          <!-- Condições -->
+          <div class="mt-5">
+            <p class="text-xs uppercase tracking-wide text-carvao/60">Pagamento</p>
+            <p class="mt-1 text-[15px] text-carvao">{{ fornecedor.condicoesPagamento ?? 'Não informado' }}</p>
+          </div>
+
+          <!-- Prós -->
+          <div class="mt-5">
+            <p class="text-xs uppercase tracking-wide text-carvao/60">Prós</p>
+            <ul class="mt-2 space-y-1.5">
+              @for (item of fornecedor.pros; track $index) {
+                <li class="flex items-start gap-2 text-[15px] text-carvao">
+                  <svg class="mt-1 h-4 w-4 shrink-0 text-[#8F9A7E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                  {{ item }}
+                </li>
+              } @empty {
+                <li class="text-sm text-carvao/60">Nenhum informado</li>
+              }
+            </ul>
+          </div>
+
+          <!-- Contras -->
+          <div class="mt-5">
+            <p class="text-xs uppercase tracking-wide text-carvao/60">Contras</p>
+            <ul class="mt-2 space-y-1.5">
+              @for (item of fornecedor.contras; track $index) {
+                <li class="flex items-start gap-2 text-[15px] text-carvao">
+                  <svg class="mt-1 h-4 w-4 shrink-0 text-[#D98F86]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                  {{ item }}
+                </li>
+              } @empty {
+                <li class="text-sm text-carvao/60">Nenhum informado</li>
+              }
+            </ul>
+          </div>
+
+          <!-- Documentos -->
+          <div class="mt-5">
+            <p class="text-xs uppercase tracking-wide text-carvao/60">Documentos</p>
+            <ul class="mt-2 space-y-1.5">
+              @for (documento of documentosDe(fornecedor); track documento.id) {
+                <li class="flex items-center gap-2 text-sm text-carvao">
+                  <span class="min-w-0 flex-1 truncate">{{ documento.nome }}
+                    <span class="text-carvao/60">({{ rotuloTipo(documento.tipo) }}, {{ tamanho(documento.tamanho) }})</span>
+                  </span>
+                  <button type="button" (click)="baixar(documento)" [attr.aria-label]="'Baixar ' + documento.nome"
+                          class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-carvao/70 transition hover:bg-areia hover:text-carvao">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19.5h14"/></svg>
+                  </button>
+                </li>
+              } @empty {
+                <li class="text-sm text-carvao/60">Nenhum documento anexado</li>
+              }
+            </ul>
+          </div>
+
+          <!-- Escolher -->
+          <div class="mt-auto pt-6">
+            <button type="button" (click)="escolher.emit(fornecedor)" [disabled]="escolhendo"
+                    class="w-full rounded-full bg-dourado px-6 py-3.5 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
+              Escolher esse
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (erro ?? erroDocumentos()) {
+      <p class="mt-4 text-sm text-atrasado" role="alert">{{ erro ?? erroDocumentos() }}</p>
+    }
+
+    <!-- Rodapé -->
+    <div class="mt-6 flex flex-col items-center gap-4">
+      <button type="button" (click)="fechar.emit()" [disabled]="escolhendo"
+              class="rounded-full border border-bege px-8 py-3 text-[15px] text-carvao transition hover:bg-areia disabled:opacity-50">
+        Fechar comparação
+      </button>
+      <p class="max-w-xl text-center text-xs text-carvao/60">
+        Ao escolher um fornecedor, ele é marcado como contratado e a despesa é criada automaticamente (você confirma os dados antes). O outro fornecedor é marcado como descartado.
+      </p>
+    </div>
+  </div>
+</div>

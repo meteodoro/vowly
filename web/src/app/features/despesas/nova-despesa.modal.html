@@ -8,7 +8,7 @@
     class="animate-aparecer motion-reduce:animate-none w-full max-w-md rounded-2xl bg-creme p-6 shadow-[0_30px_80px_-20px_rgba(74,71,68,0.45)] sm:p-8"
   >
     <div class="flex items-center justify-between">
-      <h2 id="titulo-nova-despesa" class="font-titulo text-2xl text-carvao">Nova despesa</h2>
+      <h2 id="titulo-nova-despesa" class="font-titulo text-2xl text-carvao">{{ editando ? 'Editar despesa' : 'Nova despesa' }}</h2>
       <button type="button" (click)="cancelar.emit()" aria-label="Fechar" class="grid h-8 w-8 place-items-center rounded-full text-carvao/70 transition hover:bg-areia hover:text-carvao">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
@@ -29,12 +29,12 @@
                 class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
           <option value="">Selecione</option>
           @for (item of categorias; track item) {
-            <option [value]="item">{{ item }}</option>
+            <option [value]="item" [selected]="item === categoria()">{{ item }}</option>
           }
         </select>
       </label>
 
-      <div class="grid grid-cols-[1fr_auto] items-end gap-4">
+      <div class="grid items-end gap-4" [class]="editando ? '' : 'grid-cols-[1fr_auto]'">
         <label class="block text-sm text-carvao/80">
           Valor total
           <span class="mt-1.5 flex items-center gap-2 rounded-xl border border-bege/70 bg-white/50 px-4 py-3 focus-within:ring-2 focus-within:ring-dourado/20">
@@ -45,6 +45,7 @@
           </span>
         </label>
 
+        @if (!editando) {
         <div class="flex items-center gap-3 pb-3">
           <span id="rotulo-parcelar" class="text-sm text-carvao/80">Parcelar?</span>
           <button type="button" role="switch" aria-labelledby="rotulo-parcelar" [attr.aria-checked]="parcelar()"
@@ -54,6 +55,8 @@
             <span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform" [class.translate-x-5]="parcelar()"></span>
           </button>
         </div>
+        }
+
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
@@ -71,6 +74,21 @@
                  class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
         </label>
       </div>
+
+      @if (statusEditavel) {
+        <label class="animate-aparecer motion-reduce:animate-none block text-sm text-carvao/80">
+          Status do pagamento
+          <select (change)="status.set(valor($event) === 'paga' ? 'paga' : 'a_pagar')"
+                  class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
+            <option value="a_pagar" [selected]="status() === 'a_pagar'">A pagar</option>
+            <option value="paga" [selected]="status() === 'paga'">Paga</option>
+          </select>
+        </label>
+      }
+
+      @if (despesa && despesa.parcelas > 1) {
+        <p class="text-sm text-carvao/70">Parcelamento: {{ despesa.parcelas }}x. O número de parcelas e o status do pagamento seguem as parcelas.</p>
+      }
 
       @if (parcelasGeradas().length) {
         <div class="animate-aparecer motion-reduce:animate-none rounded-xl bg-areia/70 p-4 text-sm text-carvao">

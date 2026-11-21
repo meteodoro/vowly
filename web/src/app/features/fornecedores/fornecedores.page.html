@@ -1,0 +1,217 @@
+﻿<div class="relative isolate p-6 sm:p-8">
+
+  <!-- Flores decorativas -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 overflow-hidden
+            [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
+       aria-hidden="true">
+    <img src="cabecalho.png" alt=""
+         class="absolute right-0 top-0 h-full w-full object-cover object-center opacity-70
+              [mask-image:linear-gradient(to_left,black_55%,transparent_95%)]
+              lg:w-4/5" />
+  </div>
+
+  <!-- ========== CABEÇALHO ========== -->
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="font-titulo text-4xl text-carvao sm:text-5xl">Fornecedores</h1>
+      <p class="mt-2 text-[16px] text-carvao/80">Contatos, orçamentos e contratos de quem vai fazer o seu dia acontecer.</p>
+    </div>
+
+    @if (premium()) {
+      <button type="button" (click)="abrirNovo()" class="flex items-center gap-2 rounded-full bg-dourado px-6 py-3.5 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Novo fornecedor
+      </button>
+    }
+  </header>
+
+  @if (erro()) {
+    <p class="mt-6 text-sm text-atrasado" role="alert">{{ erro() }}</p>
+  }
+
+  @if (mensagemSucesso()) {
+    <p class="animate-aparecer motion-reduce:animate-none mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#A7B88F]/25 px-4 py-3 text-sm text-[#4F6038]" role="status">
+      <span>{{ mensagemSucesso() }}</span>
+      <span class="flex items-center gap-4">
+        <a routerLink="/despesas" class="font-medium underline underline-offset-2">Ver despesas</a>
+        <button type="button" (click)="mensagemSucesso.set(null)" class="text-[#4F6038]/80 hover:text-[#4F6038]">Fechar</button>
+      </span>
+    </p>
+  }
+
+  @if (carregando()) {
+    <p class="mt-10 text-sm text-carvao/70" role="status">Carregando...</p>
+  } @else if (!premium()) {
+
+    <!-- ========== BLOQUEIO (PLANO GRATUITO) ========== -->
+    <section class="mt-10 flex flex-col items-center rounded-3xl bg-linear-to-br from-[#C9A05A] via-dourado to-[#9C7330] px-6 py-14 text-center text-white shadow-[0_20px_50px_-20px_rgba(187,139,68,0.8)]" aria-label="Recurso do plano Premium">
+      <svg class="h-12 w-12" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 8 4.5 4 4-6 4 6 4.5-4-1.5 10h-14z"/></svg>
+      <h2 class="mt-4 font-titulo text-3xl">Fornecedores é um recurso Premium</h2>
+      <p class="mt-3 max-w-md text-[15px] text-white/90">
+        Cadastre buffet, fotógrafo, decoração e tudo mais em um só lugar, com contatos, situação da contratação e observações.
+      </p>
+      <a routerLink="/plano" class="mt-8 rounded-full bg-white px-8 py-3.5 text-[15px] font-medium text-[#8A6A1E] transition hover:bg-creme focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+        Conhecer o plano Premium
+        <span aria-hidden="true">→</span>
+      </a>
+    </section>
+
+  } @else {
+
+    <!-- ========== CONTROLES ========== -->
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+      <label class="relative block w-full sm:max-w-xs">
+        <span class="sr-only">Buscar fornecedor</span>
+        <svg class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-carvao/50" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input type="search" placeholder="Buscar por nome, categoria ou contato" [value]="busca()" (input)="busca.set(valor($event))"
+               class="w-full rounded-full border border-bege/70 bg-white/70 py-3 pl-11 pr-4 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+      </label>
+
+      <div class="flex flex-wrap rounded-full bg-white/70 p-1 shadow-sm" role="group" aria-label="Filtrar por situação">
+        @for (opcao of filtros; track opcao.valor) {
+          <button type="button" (click)="filtro.set(opcao.valor)" [attr.aria-pressed]="filtro() === opcao.valor"
+                  [class]="filtro() === opcao.valor ? 'bg-carvao text-white' : 'text-carvao/80 hover:bg-areia'"
+                  class="rounded-full px-5 py-2 text-sm transition">
+            {{ opcao.rotulo }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <p class="mt-4 text-sm text-carvao/70">
+      {{ fornecedores().length }} {{ fornecedores().length === 1 ? 'fornecedor' : 'fornecedores' }} •
+      {{ contratados() }} {{ contratados() === 1 ? 'contratado' : 'contratados' }}
+    </p>
+
+    <!-- ========== LISTA ========== -->
+    <section class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Lista de fornecedores">
+      @for (fornecedor of visiveis(); track fornecedor.id) {
+        <article class="cartao flex flex-col">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="truncate font-titulo text-xl text-carvao">{{ fornecedor.nome }}</h2>
+              <p class="mt-0.5 text-sm text-carvao/70">{{ fornecedor.categoria }}</p>
+            </div>
+            <button type="button" (click)="abrirEdicao(fornecedor)" [attr.aria-label]="'Editar ' + fornecedor.nome"
+                    class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-carvao/70 transition hover:bg-areia hover:text-carvao">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>
+            </button>
+          </div>
+
+          <span [class]="classeStatus(fornecedor.status)" class="mt-3 w-fit rounded-full px-3 py-1 text-xs font-medium">
+            {{ rotuloStatus(fornecedor.status) }}
+          </span>
+
+          <ul class="mt-4 space-y-2 text-[15px] text-carvao/90">
+            @if (fornecedor.contato) {
+              <li class="flex items-center gap-2.5">
+                <svg class="h-4 w-4 shrink-0 text-carvao/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                {{ fornecedor.contato }}
+              </li>
+            }
+            @if (fornecedor.telefone) {
+              <li class="flex items-center gap-2.5">
+                <svg class="h-4 w-4 shrink-0 text-carvao/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>
+                @if (whatsapp(fornecedor.telefone); as link) {
+                  <a [href]="link" target="_blank" rel="noopener" class="text-dourado underline-offset-2 hover:underline">{{ fornecedor.telefone }}</a>
+                } @else {
+                  {{ fornecedor.telefone }}
+                }
+              </li>
+            }
+            @if (fornecedor.email) {
+              <li class="flex items-center gap-2.5">
+                <svg class="h-4 w-4 shrink-0 text-carvao/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+                <a [href]="'mailto:' + fornecedor.email" class="truncate text-dourado underline-offset-2 hover:underline">{{ fornecedor.email }}</a>
+              </li>
+            }
+          </ul>
+
+          @if (fornecedor.observacoes) {
+            <p class="mt-4 line-clamp-3 border-t border-bege/50 pt-4 text-sm text-carvao/70">{{ fornecedor.observacoes }}</p>
+          }
+
+          <label class="mt-auto flex w-fit items-center gap-2 pt-4 text-sm text-carvao/80"
+                 [class]="podeSelecionar(fornecedor) ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'"
+                 [attr.title]="podeSelecionar(fornecedor) ? null : 'Só dá para comparar fornecedores da mesma categoria, até 2.'">
+            <input type="checkbox" [checked]="estaSelecionado(fornecedor)" [disabled]="!podeSelecionar(fornecedor)" (change)="alternarSelecao(fornecedor)"
+                   class="h-4 w-4 accent-[#BB8B44]" />
+            Comparar
+          </label>
+        </article>
+      } @empty {
+        <div class="cartao col-span-full py-12 text-center">
+          @if (fornecedores().length === 0) {
+            <p class="font-titulo text-xl text-carvao">Nenhum fornecedor cadastrado</p>
+            <p class="mt-2 text-sm text-carvao/70">Cadastre o primeiro para guardar contatos e acompanhar as contratações.</p>
+            <button type="button" (click)="abrirNovo()" class="mt-6 rounded-full bg-dourado px-6 py-3 text-[15px] font-medium text-white transition hover:opacity-90">
+              Novo fornecedor
+            </button>
+          } @else {
+            <p class="text-[15px] text-carvao/80">Nenhum fornecedor encontrado com esses filtros.</p>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <!-- Barra da comparação -->
+  @if (premium() && selecionados().length > 0) {
+    <div class="animate-aparecer motion-reduce:animate-none fixed inset-x-4 bottom-6 z-30 mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-full bg-carvao px-5 py-3 text-sm text-white shadow-[0_20px_50px_-15px_rgba(74,71,68,0.6)]" role="status">
+      @if (selecionados().length === 2) {
+        <span class="min-w-0 truncate">{{ selecionados()[0].nome }} × {{ selecionados()[1].nome }}</span>
+        <span class="flex items-center gap-3">
+          <button type="button" (click)="limparSelecao()" class="text-white/70 underline-offset-2 hover:underline">Limpar</button>
+          <button type="button" (click)="abrirComparacao()" class="rounded-full bg-dourado px-5 py-2 font-medium transition hover:opacity-90">Comparar</button>
+        </span>
+      } @else {
+        <span class="min-w-0">Marque outro fornecedor de {{ selecionados()[0].categoria }} para comparar</span>
+        <button type="button" (click)="limparSelecao()" class="text-white/70 underline-offset-2 hover:underline">Limpar</button>
+      }
+    </div>
+  }
+
+  @if (comparando() && selecionados().length === 2) {
+    <app-comparacao-fornecedores
+      [primeiro]="selecionados()[0]"
+      [segundo]="selecionados()[1]"
+      [escolhendo]="escolhido() !== null"
+      (fechar)="fecharComparacao()"
+      (escolher)="iniciarEscolha($event)"
+    />
+  }
+
+  @if (escolhido(); as fornecedorEscolhido) {
+    @if (descartado(); as fornecedorDescartado) {
+      <app-contratar-fornecedor
+        [fornecedor]="fornecedorEscolhido"
+        [descartado]="fornecedorDescartado"
+        [salvando]="escolhendo()"
+        [erro]="erroEscolha()"
+        (cancelar)="cancelarEscolha()"
+        (confirmar)="confirmarEscolha($event)"
+      />
+    }
+  }
+
+  @if (modalAberto()) {
+    <app-fornecedor-modal
+      [fornecedor]="emEdicao()"
+      [salvando]="salvando()"
+      [erro]="erroModal()"
+      (cancelar)="fecharModal()"
+      (salvar)="salvar($event)"
+      (excluir)="pedirExclusao()"
+    />
+  }
+
+  @if (confirmandoExclusao()) {
+    <app-confirmar-exclusao
+      titulo="Excluir fornecedor?"
+      [mensagem]="mensagemExclusao()"
+      [excluindo]="excluindo()"
+      [erro]="erroExclusao()"
+      (cancelar)="cancelarExclusao()"
+      (confirmar)="confirmarExclusao()" />
+  }
+</div>

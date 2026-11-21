@@ -1,5 +1,15 @@
 ﻿<div class="relative isolate p-6 sm:p-8">
 
+  <!-- Flores decorativas -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 overflow-hidden
+            [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
+       aria-hidden="true">
+    <img src="cabecalho.png" alt=""
+         class="absolute right-0 top-0 h-full w-full object-cover object-center opacity-70
+              [mask-image:linear-gradient(to_left,black_55%,transparent_95%)]
+              lg:w-4/5" />
+  </div>
+
   <!-- ========== CABEÇALHO ========== -->
   <header class="flex flex-wrap items-center justify-between gap-4">
     <div>
@@ -16,7 +26,7 @@
   <section class="cartao mt-8">
 
     <!-- ========== FILTROS ========== -->
-    <div class="flex flex-wrap gap-3" role="group" aria-label="Filtros">
+    <div class="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap" role="group" aria-label="Filtros">
       <select aria-label="Tipo de despesa" (change)="mudarTipo($event)" class="rounded-xl border border-bege/70 bg-white/60 px-4 py-2.5 text-[14px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
         <option value="todas">Todas</option>
         <option value="parceladas">Parceladas</option>
@@ -43,7 +53,7 @@
     }
 
     <!-- ========== TABELA ========== -->
-    <div class="mt-6 overflow-x-auto">
+    <div class="mt-6 hidden overflow-x-auto md:block">
       <table class="w-full min-w-[640px] text-left text-[15px]">
         <thead>
         <tr class="text-sm text-carvao/70">
@@ -52,6 +62,7 @@
           <th scope="col" class="pb-3 font-medium">Valor</th>
           <th scope="col" class="pb-3 font-medium">Vencimento</th>
           <th scope="col" class="pb-3 font-medium">Status</th>
+          <th scope="col" class="pb-3"><span class="sr-only">Ações</span></th>
         </tr>
         </thead>
         <tbody class="divide-y divide-bege/40">
@@ -59,26 +70,7 @@
             <tr>
               <td class="py-4 pr-4">
                 <div class="flex items-center gap-3">
-                  @switch (icone(despesa.categoria)) {
-                    @case ('buffet') {
-                      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1.5-3 4-3 7h3v11"/></svg>
-                    }
-                    @case ('decoracao') {
-                      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>
-                    }
-                    @case ('fotografia') {
-                      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-                    }
-                    @case ('vestido') {
-                      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0-2-2M12 8v1.5l8 5a1.5 1.5 0 0 1-.8 2.8H4.8A1.5 1.5 0 0 1 4 14.5l8-5"/></svg>
-                    }
-                    @case ('musica') {
-                      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/></svg>
-                    }
-                    @default {
-                      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
-                    }
-                  }
+                  <ng-container *ngTemplateOutlet="iconeCategoria; context: { $implicit: despesa.categoria }" />
                   <div>
                     <p class="text-carvao">{{ despesa.descricao }}</p>
                     @if (despesa.parcelas > 1) {
@@ -95,10 +87,22 @@
                   {{ rotuloStatus(despesa.status) }}
                 </span>
               </td>
+              <td class="py-4 pl-2 text-right">
+                <div class="flex items-center gap-1">
+                  <button type="button" (click)="editar(despesa)" title="Editar" [attr.aria-label]="'Editar ' + despesa.descricao"
+                          class="grid h-9 w-9 place-items-center rounded-full text-carvao/60 transition hover:bg-areia hover:text-carvao focus:outline-none focus-visible:ring-2 focus-visible:ring-dourado/30">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+                  </button>
+                  <button type="button" (click)="pedirExclusao(despesa)" [attr.aria-label]="'Excluir ' + despesa.descricao"
+                          class="grid h-9 w-9 place-items-center rounded-full text-carvao/70 transition hover:bg-atrasado/10 hover:text-atrasado">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.500 1.500 0 0 0 1.500 1.400h7A1.500 1.500 0 0 0 17 19l1-12M9 7V4.500h6V7"/></svg>
+                  </button>
+                </div>
+              </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="py-12 text-center text-carvao/70">
+              <td colspan="6" class="py-12 text-center text-carvao/70">
                 @if (carregando()) {
                   Carregando despesas...
                 } @else {
@@ -110,6 +114,45 @@
         </tbody>
       </table>
     </div>
+
+    <!-- ========== CARDS (celular) ========== -->
+    <ul class="mt-6 space-y-3 md:hidden" aria-label="Despesas">
+      @for (despesa of itensPagina(); track despesa.id) {
+        <li class="rounded-2xl border border-bege/60 bg-white/50 p-4">
+          <div class="flex items-start justify-between gap-3">
+            <p class="min-w-0 text-[16px] text-carvao">{{ despesa.descricao }}</p>
+            <p class="shrink-0 text-[16px] font-semibold text-carvao">{{ moeda(despesa.valor) }}</p>
+          </div>
+          <p class="mt-0.5 text-sm text-carvao/70">
+            {{ despesa.categoria }}@if (despesa.parcelas > 1) { · em {{ despesa.parcelas }}x }
+          </p>
+          <div class="mt-3 flex items-center justify-between gap-2">
+            <span class="inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium" [class]="classeStatus(despesa.status)">
+              {{ rotuloStatus(despesa.status) }}
+            </span>
+            <span class="flex-1 text-right text-xs text-carvao/70">Vence em {{ data(despesa.vencimento) }}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" (click)="editar(despesa)" title="Editar" [attr.aria-label]="'Editar ' + despesa.descricao"
+                      class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-carvao/60 transition hover:bg-areia hover:text-carvao focus:outline-none focus-visible:ring-2 focus-visible:ring-dourado/30">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+              </button>
+              <button type="button" (click)="pedirExclusao(despesa)" [attr.aria-label]="'Excluir ' + despesa.descricao"
+                      class="grid h-9 w-9 place-items-center rounded-full text-carvao/70 transition hover:bg-atrasado/10 hover:text-atrasado">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.500 1.500 0 0 0 1.500 1.400h7A1.500 1.500 0 0 0 17 19l1-12M9 7V4.500h6V7"/></svg>
+              </button>
+            </div>
+          </div>
+        </li>
+      } @empty {
+        <li class="py-12 text-center text-carvao/70">
+          @if (carregando()) {
+            Carregando despesas...
+          } @else {
+            Nenhuma despesa encontrada.
+          }
+        </li>
+      }
+    </ul>
 
     <!-- ========== PAGINAÇÃO ========== -->
     <div class="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm text-carvao/80">
@@ -139,5 +182,38 @@
 </div>
 
 @if (modalAberto()) {
-  <app-nova-despesa [salvando]="salvando()" [erro]="erroModal()" (cancelar)="fecharModal()" (salvar)="salvar($event)" />
+  <app-nova-despesa [despesa]="despesaEmEdicao()" [salvando]="salvando()" [erro]="erroModal()" (cancelar)="fecharModal()" (salvar)="salvar($event)" />
 }
+
+@if (despesaParaExcluir(); as despesa) {
+  <app-confirmar-exclusao titulo="Excluir despesa?"
+    [mensagem]="'“' + despesa.descricao + '” será removida' + (despesa.parcelas > 1 ? ', junto com as ' + despesa.parcelas + ' parcelas.' : '.') + ' Essa ação não pode ser desfeita.'"
+    [excluindo]="excluindo()" [erro]="erroExclusao()" (cancelar)="cancelarExclusao()" (confirmar)="confirmarExclusao()" />
+}
+
+@if (modalLimite()) {
+  <app-limite-plano (conhecer)="verPlanos()" (fechar)="fecharLimite()" />
+}
+
+<ng-template #iconeCategoria let-categoria>
+  @switch (icone(categoria)) {
+    @case ('buffet') {
+      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1.5-3 4-3 7h3v11"/></svg>
+    }
+    @case ('decoracao') {
+      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>
+    }
+    @case ('fotografia') {
+      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    }
+    @case ('vestido') {
+      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0-2-2M12 8v1.5l8 5a1.5 1.5 0 0 1-.8 2.8H4.8A1.5 1.5 0 0 1 4 14.5l8-5"/></svg>
+    }
+    @case ('musica') {
+      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/></svg>
+    }
+    @default {
+      <svg class="h-5 w-5 shrink-0 text-carvao/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+    }
+  }
+</ng-template>

@@ -1,11 +1,16 @@
-﻿import { Component, computed, inject, signal } from '@angular/core';
+﻿import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { mensagemDeErro } from '../../core/api/erros.util';
 import { CATEGORIAS, Despesa, NovaDespesa, StatusDespesa } from '../../core/models/despesa.model';
-import { DespesasService } from '../../core/despesas/despesa.service';
+import { DespesasService } from '../../core/despesas/despesas.service';
 import { formatarData } from '../../core/despesas/parcelas.util';
 import { NovaDespesaModal } from './nova-despesa.modal';
+import { AssinaturaService } from '../../core/assinatura/assinatura.service';
+import { LimitePlanoModal } from '../assinatura/limite-plano.modal';
+import { ConfirmarExclusaoModal } from '../compartilhado/confirmar-exclusao.modal';
+
 
 type FiltroTipo = 'todas' | 'parceladas' | 'avista';
 type FiltroStatus = 'todos' | StatusDespesa;
@@ -31,7 +36,7 @@ const CLASSES_STATUS: Record<StatusDespesa, string> = {
 @Component({
   selector: 'app-despesas',
   standalone: true,
-  imports: [NovaDespesaModal],
+  imports: [ NovaDespesaModal, LimitePlanoModal, NgTemplateOutlet, ConfirmarExclusaoModal ],
   templateUrl: './despesas.page.html',
 })
 export class DespesasPage {
@@ -55,8 +60,13 @@ export class DespesasPage {
   protected readonly pagina = signal(1);
 
   protected readonly modalAberto = signal(false);
+  protected readonly despesaEmEdicao = signal<Despesa | null>(null);
   protected readonly salvando = signal(false);
   protected readonly erroModal = signal<string | null>(null);
+
+  private readonly assinaturaService = inject(AssinaturaService);
+  protected readonly limiteDespesas = signal<number | null>(null);
+  protected readonly modalLimite = signal(false);
 
   protected readonly filtradas = computed(() => {
     const tipo = this.filtroTipo();
@@ -88,6 +98,7 @@ export class DespesasPage {
   );
 
   constructor() {
+    this.assinaturaService.obter().subscribe((a) => this.limiteDespesas.set(a.limiteDespesas));
     this.carregar();
 
     // O botão "Nova despesa" do resumo chega aqui com ?nova=1 e já abre o modal.
@@ -124,6 +135,18 @@ export class DespesasPage {
 
   // ---------- Modal ----------
   protected abrirModal(): void {
+    const limite = this.limiteDespesas();
+    if (limite !== null && this.despesas().length >= limite) {
+      this.modalLimite.set(true);
+      return;
+    }
+    this.despesaEmEdicao.set(null);
+    this.erroModal.set(null);
+    this.modalAberto.set(true);
+  }
+
+  protected editar(despesa: Despesa): void {
+    this.despesaEmEdicao.set(despesa);
     this.erroModal.set(null);
     this.modalAberto.set(true);
   }
@@ -137,16 +160,56 @@ export class DespesasPage {
     this.erroModal.set(null);
     this.salvando.set(true);
 
+    const edicao = this.despesaEmEdicao();
+    const requisicao = edicao
+      ? this.despesasService.atualizar(edicao.id, dados)
+      : this.despesasService.criar(dados);
+
+    requisicao.pipe(finalize(() => this.salvando.set(false))).subscribe({
+      next: (despesa) => {
+        this.despesas.update((lista) =>
+          edicao ? lista.map((d) => (d.id === despesa.id ? despesa : d)) : [...lista, despesa],
+        );
+        this.modalAberto.set(false);
+        if (!edicao) this.pagina.set(1);
+      },
+      error: (erro: unknown) => this.erroModal.set(mensagemDeErro(erro)),
+    });
+  }
+
+  //----------- Confirmar exclusão -----------
+  protected readonly despesaParaExcluir = signal<Despesa | null>(null);
+  protected readonly excluindo = signal(false);
+  protected readonly erroExclusao = signal<string | null>(null);
+
+  protected pedirExclusao(despesa: Despesa): void {
+    this.erroExclusao.set(null);
+    this.despesaParaExcluir.set(despesa);
+  }
+
+  protected cancelarExclusao(): void {
+    if (this.excluindo()) return;
+    this.despesaParaExcluir.set(null);
+  }
+
+  protected confirmarExclusao(): void {
+    const despesa = this.despesaParaExcluir();
+    if (!despesa) return;
+
+    this.erroExclusao.set(null);
+    this.excluindo.set(true);
+
     this.despesasService
-      .criar(dados)
-      .pipe(finalize(() => this.salvando.set(false)))
+      .excluir(despesa.id)
+      .pipe(finalize(() => this.excluindo.set(false)))
       .subscribe({
-        next: (nova) => {
-          this.despesas.update((lista) => [...lista, nova]);
-          this.modalAberto.set(false);
-          this.pagina.set(1);
+        next: () => {
+          this.despesas.update((lista) => lista.filter((d) => d.id !== despesa.id));
+          this.despesaParaExcluir.set(null);
+          // se a última despesa da página foi excluída, volta uma página
+          this.irParaPagina(this.pagina());
         },
-        error: (erro: unknown) => this.erroModal.set(mensagemDeErro(erro)),
+        error: (erro: unknown) => this.erroExclusao.set(mensagemDeErro(erro)),
       });
   }
 
@@ -196,5 +259,14 @@ export class DespesasPage {
         next: (lista) => this.despesas.set(lista),
         error: (erro: unknown) => this.erro.set(mensagemDeErro(erro)),
       });
+  }
+
+  protected fecharLimite(): void {
+    this.modalLimite.set(false);
+  }
+
+  protected verPlanos(): void {
+    this.modalLimite.set(false);
+    void this.router.navigateByUrl('/plano');
   }
 }
