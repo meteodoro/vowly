@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { perfilGuard, visitanteGuard } from './core/auth/auth.guard';
+import { casamentoGuard, semCasamentoGuard } from './core/casamento/casamento.guard';
 
 const placeholder = () =>
   import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage);
@@ -10,19 +11,67 @@ export const routes: Routes = [
     canActivate: [visitanteGuard],
     loadComponent: () => import('./features/auth/entrar.page').then((m) => m.EntrarPage),
   },
+  {
+    path: 'esqueci-senha',
+    canActivate: [visitanteGuard],
+    loadComponent: () => import('./features/auth/esqueci-senha.page').then((m) => m.EsqueciSenhaPage),
+  },
+  {
+    // Sem visitanteGuard: o link do e-mail pode ser aberto por quem já está logado
+    path: 'redefinir-senha',
+    loadComponent: () => import('./features/auth/redefinir-senha.page').then((m) => m.RedefinirSenhaPage),
+  },
+
+  // Onboarding do casal (tela cheia, fora do shell)
+  {
+    path: 'boas-vindas',
+    canActivate: [perfilGuard('Casal'), semCasamentoGuard],
+    loadComponent: () =>
+      import('./features/onboarding/boas-vindas.page').then((m) => m.BoasVindasPage),
+  },
 
   // Telas do casal
   {
     path: '',
-    canActivate: [perfilGuard('Casal')],
+    canActivate: [perfilGuard('Casal'), casamentoGuard],
     loadComponent: () => import('./features/shell/shell.layout').then((m) => m.ShellLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'resumo' },
-      { path: 'resumo', data: { titulo: 'Resumo' }, loadComponent: placeholder },
-      { path: 'despesas', data: { titulo: 'Despesas' }, loadComponent: placeholder },
-      { path: 'parcelas', data: { titulo: 'Parcelas e vencimentos' }, loadComponent: placeholder },
-      { path: 'agenda', data: { titulo: 'Agenda' }, loadComponent: placeholder },
-      { path: 'plano', data: { titulo: 'Plano e assinatura' }, loadComponent: placeholder },
+      {
+        path: 'resumo',
+        loadComponent: () =>
+          import('./features/inicio/inicio.page').then((m) => m.InicioPage),
+      },
+      {
+        path: 'despesas',
+        loadComponent: () => import('./features/despesas/despesas.page').then((m) => m.DespesasPage),
+      },
+      {
+        path: 'parcelas',
+        loadComponent: () => import('./features/parcelas/parcelas.page').then((m) => m.ParcelasPage),
+      },
+      {
+        path: 'agenda',
+        loadComponent: () => import('./features/agenda/agenda.page').then((m) => m.AgendaPage),
+      },
+      {
+        path: 'plano',
+        loadComponent: () => import('./features/assinatura/assinatura.page').then((m) => m.AssinaturaPage),
+      },
+      {
+        path: 'fornecedores',
+        loadComponent: () => import('./features/fornecedores/fornecedores.page').then((m) => m.FornecedoresPage),
+      },
+      {
+        path: 'tarefas',
+        loadComponent: () =>
+          import('./features/tarefas/tarefas.page').then((m) => m.TarefasPage),
+      },
+      {
+        path: 'configuracoes',
+        loadComponent: () =>
+          import('./features/configuracoes/configuracoes.page').then((m) => m.ConfiguracoesPage),
+      },
     ],
   },
 

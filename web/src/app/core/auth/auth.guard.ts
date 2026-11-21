@@ -4,12 +4,13 @@ import { Perfil } from '../models/api.model';
 import { AuthService } from './auth.service';
 
 // Só quem está logado e tem o perfil indicado
-export const perfilGuard = (perfil: Perfil): CanActivateFn => () => {
+export const perfilGuard = (perfil: Perfil): CanActivateFn => (_rota, estado) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
   if (!auth.estaAutenticado()) {
-    return router.createUrlTree(['/entrar']);
+    // Guarda a página pedida para voltar a ela depois do login
+    return router.createUrlTree(['/entrar'], { queryParams: { retorno: estado.url } });
   }
 
   // Logado com o outro perfil: manda para a página inicial dele

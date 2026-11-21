@@ -14,29 +14,29 @@ export class AuthService {
 
   private readonly _sessao = signal<AuthResposta | null>(this.lerSessao());
 
-  // Dados da sessão (nome, perfil...), para exibir na tela
   readonly sessao = this._sessao.asReadonly();
 
-  login(dados: LoginRequest) {
+  login(dados: LoginRequest, lembrar = false) {
     return this.http
       .post<AuthResposta>(`${API}/auth/login`, dados)
-      .pipe(tap((resposta) => this.guardar(resposta)));
+      .pipe(tap((resposta) => this.guardar(resposta, lembrar)));
   }
 
-  registrar(dados: RegistrarRequest) {
+  registrar(dados: RegistrarRequest, lembrar = true) {
     return this.http
       .post<AuthResposta>(`${API}/auth/registrar`, dados)
-      .pipe(tap((resposta) => this.guardar(resposta)));
+      .pipe(tap((resposta) => this.guardar(resposta, lembrar)));
   }
 
-  sair(irParaLogin = true): void {
+  sair(irParaLogin = true, retorno?: string): void {
     this.limpar();
     if (irParaLogin) {
-      void this.router.navigate(['/entrar']);
+      // `retorno` só é usado quando a sessão caiu sozinha (401), para voltar à página depois do login
+      const voltar = retorno && !retorno.startsWith('/entrar') ? retorno : undefined;
+      void this.router.navigate(['/entrar'], { queryParams: voltar ? { retorno: voltar } : undefined });
     }
   }
 
-  // Token válido, ou null se não há sessão ou ela expirou
   token(): string | null {
     const sessao = this._sessao();
     if (!sessao) {
@@ -59,15 +59,16 @@ export class AuthService {
     return this.estaAutenticado() ? this._sessao()!.perfil : null;
   }
 
-  // Página inicial de cada perfil
   paginaInicial(): string {
     return this.perfil() === 'Admin' ? '/admin' : '/resumo';
   }
 
-  private guardar(sessao: AuthResposta): void {
+  private guardar(sessao: AuthResposta, lembrar: boolean): void {
     this._sessao.set(sessao);
+    this.removerSessaoSalva(); // evita ficar uma cópia antiga no outro storage
     try {
-      localStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
+      const armazenamento = lembrar ? localStorage : sessionStorage;
+      armazenamento.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
     } catch {
       // Sem armazenamento disponível: a sessão vale só até recarregar a página
     }
@@ -75,8 +76,13 @@ export class AuthService {
 
   private limpar(): void {
     this._sessao.set(null);
+    this.removerSessaoSalva();
+  }
+
+  private removerSessaoSalva(): void {
     try {
       localStorage.removeItem(CHAVE_SESSAO);
+      sessionStorage.removeItem(CHAVE_SESSAO);
     } catch {
       // Ignora
     }
@@ -84,7 +90,8 @@ export class AuthService {
 
   private lerSessao(): AuthResposta | null {
     try {
-      const texto = localStorage.getItem(CHAVE_SESSAO);
+      const texto =
+        localStorage.getItem(CHAVE_SESSAO) ?? sessionStorage.getItem(CHAVE_SESSAO);
       return texto ? (JSON.parse(texto) as AuthResposta) : null;
     } catch {
       return null;
