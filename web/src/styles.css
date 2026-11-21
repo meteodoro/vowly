@@ -14,6 +14,18 @@
 
   --font-titulo: 'Playfair Display', serif;
   --font-texto: 'Inter', sans-serif;
+
+  --animate-aparecer: aparecer 250ms ease-out both;
+
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+}
+
+@utility cartao {
+  @apply rounded-2xl border border-bege/40 bg-white/60 p-6 shadow-[0_8px_30px_-12px_rgba(120,90,50,0.18)];
 }
 
 @layer base {
@@ -23,5 +35,17 @@
 
   h1, h2, h3 {
     @apply font-titulo;
+  }
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
   }
 }
