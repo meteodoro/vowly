@@ -131,13 +131,19 @@
             <p class="mt-4 line-clamp-3 border-t border-bege/50 pt-4 text-sm text-carvao/70">{{ fornecedor.observacoes }}</p>
           }
 
-          <label class="mt-auto flex w-fit items-center gap-2 pt-4 text-sm text-carvao/80"
-                 [class]="podeSelecionar(fornecedor) ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'"
-                 [attr.title]="podeSelecionar(fornecedor) ? null : 'Só dá para comparar fornecedores da mesma categoria, até 2.'">
-            <input type="checkbox" [checked]="estaSelecionado(fornecedor)" [disabled]="!podeSelecionar(fornecedor)" (change)="alternarSelecao(fornecedor)"
-                   class="h-4 w-4 accent-[#BB8B44]" />
-            Comparar
-          </label>
+          <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+            <label class="flex w-fit items-center gap-2 text-sm text-carvao/80"
+                   [class]="podeSelecionar(fornecedor) ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'"
+                   [attr.title]="podeSelecionar(fornecedor) ? null : 'Só dá para comparar fornecedores da mesma categoria, até 2.'">
+              <input type="checkbox" [checked]="estaSelecionado(fornecedor)" [disabled]="!podeSelecionar(fornecedor)" (change)="alternarSelecao(fornecedor)"
+                     class="h-4 w-4 accent-[#BB8B44]" />
+              Comparar
+            </label>
+            <button type="button" (click)="abrirDetalhes(fornecedor)" [attr.aria-label]="'Ver detalhes de ' + fornecedor.nome"
+                    class="text-sm text-dourado underline-offset-2 hover:underline">
+              Ver detalhes
+            </button>
+          </div>
         </article>
       } @empty {
         <div class="cartao col-span-full py-12 text-center">
@@ -181,17 +187,25 @@
     />
   }
 
+  @if (detalhes(); as fornecedorDetalhes) {
+    <app-detalhes-fornecedor
+      [fornecedor]="fornecedorDetalhes"
+      [bloqueado]="escolhido() !== null"
+      (fechar)="fecharDetalhes()"
+      (editar)="editarDoDetalhe()"
+      (contratar)="contratarDireto()"
+    />
+  }
+
   @if (escolhido(); as fornecedorEscolhido) {
-    @if (descartado(); as fornecedorDescartado) {
-      <app-contratar-fornecedor
-        [fornecedor]="fornecedorEscolhido"
-        [descartado]="fornecedorDescartado"
-        [salvando]="escolhendo()"
-        [erro]="erroEscolha()"
-        (cancelar)="cancelarEscolha()"
-        (confirmar)="confirmarEscolha($event)"
-      />
-    }
+    <app-contratar-fornecedor
+      [fornecedor]="fornecedorEscolhido"
+      [descartado]="descartado()"
+      [salvando]="escolhendo()"
+      [erro]="erroEscolha()"
+      (cancelar)="cancelarEscolha()"
+      (confirmar)="confirmarEscolha($event)"
+    />
   }
 
   @if (modalAberto()) {

@@ -9,10 +9,12 @@
   Output,
   ViewChild,
   computed,
+  inject,
   signal,
 } from '@angular/core';
+import { CategoriasService } from '../../core/categorias/categorias.service';
 import { formatarData, gerarParcelas } from '../../core/despesas/parcelas.util';
-import { CATEGORIAS, NovaDespesa } from '../../core/models/despesa.model';
+import { NovaDespesa } from '../../core/models/despesa.model';
 import { Fornecedor } from '../../core/models/fornecedor.model';
 import { hojeIso, somarDias } from '../../core/parcelas/vencimentos.util';
 
@@ -29,7 +31,7 @@ const DIAS_ATE_O_1_VENCIMENTO = 30;
 export class ContratarFornecedorModal implements OnInit, AfterViewInit {
   @Input({ required: true }) fornecedor!: Fornecedor;
   /** O fornecedor que será marcado como descartado. */
-  @Input({ required: true }) descartado!: Fornecedor;
+  @Input() descartado: Fornecedor | null = null;
   @Input() salvando = false;
   @Input() erro: string | null = null;
   @Output() cancelar = new EventEmitter<void>();
@@ -37,14 +39,27 @@ export class ContratarFornecedorModal implements OnInit, AfterViewInit {
 
   @ViewChild('campoDescricao') private campoDescricao?: ElementRef<HTMLInputElement>;
 
-  protected readonly categorias = CATEGORIAS;
+  private readonly categoriasService = inject(CategoriasService);
+  /** Categorias da despesa, vindas da API. */
+  protected readonly categorias = this.categoriasService.lista;
 
   protected readonly descricao = signal('');
-  protected readonly categoria = signal('');
   protected readonly valorTotal = signal('');
   protected readonly numParcelas = signal('1');
   protected readonly primeiroVencimento = signal('');
   protected readonly erroLocal = signal<string | null>(null);
+
+  // Categoria escolhida à mão (id como texto). Enquanto a pessoa não escolhe, vale a sugerida pelo fornecedor.
+  private readonly categoriaEscolhida = signal<string | null>(null);
+
+  /** Sugestão: categoria da API com o mesmo nome do fornecedor ("Outros" e afins ficam sem sugestão). */
+  private readonly categoriaSugerida = computed(() => {
+    const achada = this.categorias().find((c) => c.nome === this.fornecedor.categoria);
+    return achada ? String(achada.id) : '';
+  });
+
+  /** Id da categoria selecionada, como texto (vazio = nenhuma). */
+  protected readonly categoria = computed(() => this.categoriaEscolhida() ?? this.categoriaSugerida());
 
   /** Resumo das parcelas, atualizado enquanto a pessoa digita (null se os dados não bastam). */
   protected readonly resumoParcelas = computed<string | null>(() => {
@@ -56,21 +71,24 @@ export class ContratarFornecedorModal implements OnInit, AfterViewInit {
       return null;
     }
     const parcelas = gerarParcelas(total, quantidade, data);
-    const [primeira, segunda] = parcelas;
+    const primeira = parcelas[0];
+    const ultima = parcelas[parcelas.length - 1];
+    // A diferença da divisão fica na última parcela (como na API)
     const valores =
-      primeira.valor === segunda.valor
+      primeira.valor === ultima.valor
         ? `${quantidade}x de ${this.moeda(primeira.valor)}`
-        : `1ª parcela de ${this.moeda(primeira.valor)} e ${quantidade - 1}x de ${this.moeda(segunda.valor)}`;
+        : `${quantidade - 1}x de ${this.moeda(primeira.valor)} e a última de ${this.moeda(ultima.valor)}`;
 
-    return `${valores}, de ${formatarData(primeira.vencimento)} até ${formatarData(parcelas[parcelas.length - 1].vencimento)}.`;
+    return `${valores}, de ${formatarData(primeira.vencimento)} até ${formatarData(ultima.vencimento)}.`;
   });
 
   ngOnInit(): void {
     const f = this.fornecedor;
 
+    // A tela de fornecedores não carrega as categorias; se ainda não vieram, busca aqui
+    if (this.categorias().length === 0) this.categoriasService.carregar();
+
     this.descricao.set(f.nome);
-    // "Outros" existe só nos fornecedores; nas despesas essa categoria é "Itens gerais".
-    this.categoria.set((CATEGORIAS as readonly string[]).includes(f.categoria) ? f.categoria : 'Itens gerais');
     this.valorTotal.set(f.valorOrcado === null ? '' : String(f.valorOrcado));
     this.primeiroVencimento.set(somarDias(hojeIso(), DIAS_ATE_O_1_VENCIMENTO));
   }
@@ -82,6 +100,10 @@ export class ContratarFornecedorModal implements OnInit, AfterViewInit {
   @HostListener('document:keydown.escape')
   protected aoApertarEsc(): void {
     if (!this.salvando) this.cancelar.emit();
+  }
+
+  protected escolherCategoria(id: string): void {
+    this.categoriaEscolhida.set(id);
   }
 
   protected enviar(evento: Event): void {
@@ -102,7 +124,7 @@ export class ContratarFornecedorModal implements OnInit, AfterViewInit {
 
     this.confirmar.emit({
       descricao: this.descricao().trim(),
-      categoria: this.categoria(),
+      categoriaId: Number(this.categoria()),
       valorTotal: Math.round(valor * 100) / 100,
       parcelas: quantidade,
       primeiroVencimento: this.primeiroVencimento(),

@@ -7,9 +7,9 @@
     (click)="$event.stopPropagation()"
     class="animate-aparecer motion-reduce:animate-none my-auto w-full max-w-lg rounded-2xl bg-creme p-6 shadow-[0_30px_80px_-20px_rgba(74,71,68,0.45)] sm:p-8"
   >
-    <h2 id="titulo-contratar" class="font-titulo text-2xl text-carvao">Escolher {{ fornecedor.nome }}</h2>
+    <h2 id="titulo-contratar" class="font-titulo text-2xl text-carvao">{{ descartado ? 'Escolher' : 'Contratar' }} {{ fornecedor.nome }}</h2>
     <p class="mt-2 text-sm text-carvao/70">
-      Confirme os dados da despesa. {{ fornecedor.nome }} será marcado como contratado e {{ descartado.nome }}, como descartado.
+      Confirme os dados da despesa. {{ fornecedor.nome }} será marcado como contratado@if (descartado) { e {{ descartado.nome }}, como descartado}.
     </p>
 
     @if (fornecedor.condicoesPagamento) {
@@ -30,9 +30,10 @@
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="block text-sm text-carvao/80">
           Categoria
-          <select (change)="categoria.set(valor($event))" class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
-            @for (opcao of categorias; track opcao) {
-              <option [value]="opcao" [selected]="opcao === categoria()">{{ opcao }}</option>
+          <select (change)="escolherCategoria(valor($event))" class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
+            <option value="">Selecione</option>
+            @for (opcao of categorias(); track opcao.id) {
+              <option [value]="opcao.id" [selected]="'' + opcao.id === categoria()">{{ opcao.nome }}</option>
             }
           </select>
         </label>

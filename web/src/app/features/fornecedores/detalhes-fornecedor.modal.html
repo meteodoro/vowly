@@ -1,0 +1,128 @@
+﻿<div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-carvao/40 p-4 backdrop-blur-[2px]" (click)="fechar.emit()">
+
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-detalhes-fornecedor"
+    (click)="$event.stopPropagation()"
+    class="animate-aparecer motion-reduce:animate-none my-auto w-full max-w-xl rounded-2xl bg-creme p-6 shadow-[0_30px_80px_-20px_rgba(74,71,68,0.45)] sm:p-8"
+  >
+    <!-- Cabeçalho -->
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 id="titulo-detalhes-fornecedor" class="font-titulo text-2xl text-carvao">{{ fornecedor.nome }}</h2>
+        <p class="mt-0.5 text-sm text-carvao/70">{{ fornecedor.categoria }}</p>
+        <span [class]="classeStatus()" class="mt-3 inline-block rounded-full px-3 py-1 text-xs font-medium">{{ rotuloStatus() }}</span>
+      </div>
+      <button type="button" (click)="fechar.emit()" aria-label="Fechar" class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-carvao/70 transition hover:bg-areia hover:text-carvao">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <!-- Contato -->
+    @if (fornecedor.contato || fornecedor.telefone || fornecedor.email) {
+      <ul class="mt-6 space-y-2 text-[15px] text-carvao/90">
+        @if (fornecedor.contato) {
+          <li class="flex items-center gap-2.5">
+            <svg class="h-4 w-4 shrink-0 text-carvao/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+            {{ fornecedor.contato }}
+          </li>
+        }
+        @if (fornecedor.telefone) {
+          <li class="flex items-center gap-2.5">
+            <svg class="h-4 w-4 shrink-0 text-carvao/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>
+            @if (whatsapp(fornecedor.telefone); as link) {
+              <a [href]="link" target="_blank" rel="noopener" class="text-dourado underline-offset-2 hover:underline">{{ fornecedor.telefone }}</a>
+            } @else {
+              {{ fornecedor.telefone }}
+            }
+          </li>
+        }
+        @if (fornecedor.email) {
+          <li class="flex items-center gap-2.5">
+            <svg class="h-4 w-4 shrink-0 text-carvao/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+            <a [href]="'mailto:' + fornecedor.email" class="truncate text-dourado underline-offset-2 hover:underline">{{ fornecedor.email }}</a>
+          </li>
+        }
+      </ul>
+    }
+
+    <!-- Orçamento -->
+    <section class="mt-6 grid gap-4 border-t border-bege/60 pt-5 sm:grid-cols-2" aria-label="Orçamento">
+      <div>
+        <p class="text-sm text-carvao/70">Valor orçado</p>
+        <p class="mt-1 text-[18px] font-semibold text-carvao">
+          {{ fornecedor.valorOrcado === null ? 'Não informado' : moeda(fornecedor.valorOrcado) }}
+        </p>
+      </div>
+      <div>
+        <p class="text-sm text-carvao/70">Condições de pagamento</p>
+        <p class="mt-1 text-[15px] text-carvao">{{ fornecedor.condicoesPagamento || 'Não informadas' }}</p>
+      </div>
+    </section>
+
+    @if (fornecedor.observacoes) {
+      <section class="mt-5" aria-label="Observações">
+        <p class="text-sm text-carvao/70">Observações</p>
+        <p class="mt-1 whitespace-pre-line text-[15px] text-carvao/90">{{ fornecedor.observacoes }}</p>
+      </section>
+    }
+
+    @if (fornecedor.pros.length || fornecedor.contras.length) {
+      <section class="mt-5 grid gap-4 sm:grid-cols-2" aria-label="Prós e contras">
+        <div>
+          <p class="text-sm text-carvao/70">Prós</p>
+          <ul class="mt-1.5 space-y-1.5">
+            @for (item of fornecedor.pros; track $index) {
+              <li class="rounded-lg bg-[#A7B88F]/25 px-3 py-1.5 text-sm text-carvao">{{ item }}</li>
+            } @empty {
+              <li class="text-sm text-carvao/60">Nenhum</li>
+            }
+          </ul>
+        </div>
+        <div>
+          <p class="text-sm text-carvao/70">Contras</p>
+          <ul class="mt-1.5 space-y-1.5">
+            @for (item of fornecedor.contras; track $index) {
+              <li class="rounded-lg bg-[#D98F86]/20 px-3 py-1.5 text-sm text-carvao">{{ item }}</li>
+            } @empty {
+              <li class="text-sm text-carvao/60">Nenhum</li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+
+    <!-- Documentos -->
+    <section class="mt-6 border-t border-bege/60 pt-5" aria-label="Documentos do fornecedor">
+      <app-documentos-fornecedor [fornecedorId]="fornecedor.id" />
+    </section>
+
+    <!-- Ações -->
+    <div class="mt-6 border-t border-bege/60 pt-6">
+      @if (fornecedor.status === 'contratado') {
+        <p class="mb-4 rounded-xl bg-[#A7B88F]/25 px-4 py-3 text-center text-sm text-[#4F6038]">
+          Este fornecedor já foi contratado. A despesa foi cadastrada na contratação.
+        </p>
+      }
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <button type="button" (click)="editar.emit()"
+                class="rounded-full border border-bege bg-creme px-8 py-3.5 text-[15px] text-carvao transition hover:bg-areia focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/20">
+          Editar
+        </button>
+
+        @if (fornecedor.status !== 'contratado') {
+          <button type="button" (click)="contratar.emit()"
+                  class="rounded-full bg-dourado px-8 py-3.5 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+            Contratar
+          </button>
+        }
+      </div>
+
+      @if (fornecedor.status !== 'contratado') {
+        <p class="mt-3 text-center text-xs text-carvao/60">Ao contratar, a despesa é cadastrada automaticamente.</p>
+      }
+    </div>
+  </div>
+</div>

@@ -19,7 +19,7 @@ const EXEMPLOS: Fornecedor[] = [
 
 export interface ResultadoContratacao {
   escolhido: Fornecedor;
-  descartado: Fornecedor;
+  descartado: Fornecedor | null;
   despesa: Despesa;
 }
 
@@ -69,17 +69,19 @@ export class FornecedoresService {
    * e a despesa é criada. TODO: na API isto deve ser um único endpoint (ex.: POST /fornecedores/{id}/contratar),
    * numa só transação, para nunca ficar com a despesa criada e os fornecedores sem atualizar (ou o contrário).
    */
-  contratar(escolhidoId: number, descartadoId: number, despesa: NovaDespesa): Observable<ResultadoContratacao> {
+  contratar(escolhidoId: number, descartadoId: number | null, despesa: NovaDespesa): Observable<ResultadoContratacao> {
     return this.somentePremium(() => {
       const escolhido = this.banco.find((f) => f.id === escolhidoId);
-      const descartado = this.banco.find((f) => f.id === descartadoId);
-      if (!escolhido || !descartado) return throwError(() => new Error('Fornecedor não encontrado.'));
+      const descartado = descartadoId === null ? null : (this.banco.find((f) => f.id === descartadoId) ?? null);
+      if (!escolhido || (descartadoId !== null && !descartado)) {
+        return throwError(() => new Error('Fornecedor não encontrado.'));
+      }
 
       return this.despesasService.criar(despesa).pipe(
         map((criada) => {
           escolhido.status = 'contratado';
-          descartado.status = 'descartado';
-          return { escolhido: copiar(escolhido), descartado: copiar(descartado), despesa: criada };
+          if (descartado) descartado.status = 'descartado';
+          return { escolhido: copiar(escolhido), descartado: descartado ? copiar(descartado) : null, despesa: criada };
         }),
       );
     });

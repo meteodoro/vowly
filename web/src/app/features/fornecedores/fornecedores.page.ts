@@ -11,6 +11,7 @@ import { ConfirmarExclusaoModal } from '../compartilhado/confirmar-exclusao.moda
 import { ComparacaoFornecedores } from './comparacao-fornecedores';
 import { ContratarFornecedorModal } from './contratar-fornecedor.modal';
 import { FornecedorModal } from './fornecedor.modal';
+import { DetalhesFornecedorModal} from './detalhes-fornecedor.modal';
 
 type Filtro = 'todos' | StatusFornecedor;
 
@@ -30,7 +31,7 @@ const CLASSE_STATUS: Record<StatusFornecedor, string> = {
 @Component({
   selector: 'app-fornecedores',
   standalone: true,
-  imports: [RouterLink, FornecedorModal, ComparacaoFornecedores, ContratarFornecedorModal, ConfirmarExclusaoModal],
+  imports: [RouterLink, FornecedorModal, ComparacaoFornecedores, ContratarFornecedorModal, ConfirmarExclusaoModal, DetalhesFornecedorModal],
   templateUrl: './fornecedores.page.html',
 })
 export class FornecedoresPage {
@@ -85,6 +86,9 @@ export class FornecedoresPage {
   // ---------- Comparação ----------
   private readonly idsSelecionados = signal<number[]>([]);
   protected readonly comparando = signal(false);
+  protected readonly detalhes = signal<Fornecedor | null>(null);
+  private readonly contratacaoDireta = signal(false);
+
   /** Fornecedor que a pessoa clicou em "Escolher esse", aguardando a confirmação da despesa. */
   protected readonly escolhido = signal<Fornecedor | null>(null);
   protected readonly escolhendo = signal(false);
@@ -98,14 +102,40 @@ export class FornecedoresPage {
       .filter((f): f is Fornecedor => f !== undefined),
   );
 
-  /** O outro fornecedor da comparação, que será descartado se o escolhido for contratado. */
-  protected readonly descartado = computed(
-    () => this.selecionados().find((f) => f.id !== this.escolhido()?.id) ?? null,
+  protected readonly descartado = computed(() =>
+    this.contratacaoDireta()
+      ? null
+      : (this.selecionados().find((f) => f.id !== this.escolhido()?.id) ?? null),
   );
 
   protected readonly contratados = computed(
     () => this.fornecedores().filter((f) => f.status === 'contratado').length,
   );
+
+  protected abrirDetalhes(fornecedor: Fornecedor): void {
+    this.detalhes.set(fornecedor);
+  }
+
+  protected fecharDetalhes(): void {
+    if (this.escolhido()) return;
+    this.detalhes.set(null);
+  }
+
+  protected editarDoDetalhe(): void {
+    const fornecedor = this.detalhes();
+    if (!fornecedor) return;
+    this.detalhes.set(null);
+    this.abrirEdicao(fornecedor);
+  }
+
+  /** "Contratar" na tela de detalhes: sem comparação, só o fornecedor aberto. */
+  protected contratarDireto(): void {
+    const fornecedor = this.detalhes();
+    if (!fornecedor) return;
+    this.erroEscolha.set(null);
+    this.contratacaoDireta.set(true);
+    this.escolhido.set(fornecedor);
+  }
 
   constructor() {
     this.assinaturaService.obter().subscribe({
@@ -237,6 +267,7 @@ export class FornecedoresPage {
 
   /** "Escolher esse": abre a confirmação dos dados da despesa. */
   protected iniciarEscolha(fornecedor: Fornecedor): void {
+    this.contratacaoDireta.set(false);
     this.erroEscolha.set(null);
     this.escolhido.set(fornecedor);
   }
@@ -244,27 +275,33 @@ export class FornecedoresPage {
   protected cancelarEscolha(): void {
     if (this.escolhendo()) return;
     this.escolhido.set(null);
+    this.contratacaoDireta.set(false);
   }
 
   /** Contrata o escolhido, descarta o outro e cria a despesa. */
   protected confirmarEscolha(despesa: NovaDespesa): void {
     const escolhido = this.escolhido();
     const descartado = this.descartado();
-    if (!escolhido || !descartado || this.escolhendo()) return;
+    const direta = this.contratacaoDireta();
+    if (!escolhido || (!direta && !descartado) || this.escolhendo()) return;
 
     this.escolhendo.set(true);
     this.erroEscolha.set(null);
 
     this.fornecedoresService
-      .contratar(escolhido.id, descartado.id, despesa)
+      .contratar(escolhido.id, descartado?.id ?? null, despesa)
       .pipe(finalize(() => this.escolhendo.set(false)))
       .subscribe({
         next: ({ escolhido: contratado, descartado: recusado, despesa: criada }) => {
-          const atualizados = [contratado, recusado];
+          const atualizados = recusado ? [contratado, recusado] : [contratado];
           this.fornecedores.update((lista) => lista.map((f) => atualizados.find((a) => a.id === f.id) ?? f));
           this.escolhido.set(null);
-          this.comparando.set(false);
-          this.limparSelecao();
+          this.contratacaoDireta.set(false);
+          this.detalhes.set(null);
+          if (!direta) {
+            this.comparando.set(false);
+            this.limparSelecao();
+          }
           this.mensagemSucesso.set(`${contratado.nome} foi contratado e a despesa "${criada.descricao}" foi criada.`);
         },
         error: (erro: unknown) => this.erroEscolha.set(mensagemDeErro(erro)),
