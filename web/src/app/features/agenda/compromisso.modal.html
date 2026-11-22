@@ -23,6 +23,16 @@
                class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
       </label>
 
+      <label class="block text-sm text-carvao/80">
+        Tipo
+        <select (change)="tipo.set(valor($event))"
+                class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
+          @for (opcao of tipos; track opcao) {
+            <option [value]="opcao" [selected]="opcao === tipo()">{{ opcao }}</option>
+          }
+        </select>
+      </label>
+
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="block text-sm text-carvao/80">
           Data
@@ -42,6 +52,13 @@
         <input type="text" maxlength="100" placeholder="Ex.: Atelier Noivas"
                [value]="local()" (input)="local.set(valor($event))"
                class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
+      </label>
+
+      <label class="block text-sm text-carvao/80">
+        Observações <span class="text-carvao/50">(opcional)</span>
+        <textarea rows="3" maxlength="500" placeholder="Detalhes, o que levar, valores combinados..."
+                  [value]="observacoes()" (input)="observacoes.set(valor($event))"
+                  class="mt-1.5 w-full resize-none rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20"></textarea>
       </label>
 
       @if (erroLocal() ?? erro) {

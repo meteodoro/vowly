@@ -1,63 +1,93 @@
-﻿import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+﻿import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
+import { API } from '../api/api.config';
+import { CompromissoApi, SalvarCompromissoApi } from '../api/compromissos-api.model';
 import { Compromisso, DadosCompromisso } from '../models/compromisso.model';
-import { hojeIso, somarDias } from '../parcelas/vencimentos.util';
 
-// Dados de exemplo, com datas relativas a hoje. TODO: trocar pelas chamadas HttpClient
-// quando a API estiver pronta (GET/POST /compromissos, PUT/DELETE /compromissos/{id}
-// e PATCH /compromissos/{id}/conclusao).
-const hoje = hojeIso();
-const em = (dias: number): string => somarDias(hoje, dias);
+/** A API trabalha em UTC e considera o horário de Brasília (UTC-3, sem horário de verão). */
+const DESLOCAMENTO_HORAS = -3;
 
-const EXEMPLOS: Compromisso[] = [
-  { id: 1, titulo: 'Degustação do buffet', data: em(-12), hora: '19:00', local: 'Buffet Bella Ve', concluido: true },
-  { id: 2, titulo: 'Reunião com a decoradora', data: em(-6), hora: '10:30', local: 'Ateliê Flor & Cia', concluido: true },
-  { id: 3, titulo: 'Prova do vestido', data: em(1), hora: '14:00', local: 'Atelier Noivas', concluido: false },
-  { id: 4, titulo: 'Visita ao espaço da cerimônia', data: em(3), hora: '16:00', local: 'Igreja Matriz', concluido: false },
-  { id: 5, titulo: 'Reunião com o fotógrafo', data: em(5), hora: '18:30', local: 'Videochamada', concluido: false },
-  { id: 6, titulo: 'Degustação do bolo', data: em(5), hora: '15:00', local: 'Doceria Maria', concluido: false },
-  { id: 7, titulo: 'Teste de maquiagem e cabelo', data: em(9), hora: '09:00', local: 'Studio Bela', concluido: false },
-  { id: 8, titulo: 'Fechar a lista de convidados', data: em(16), hora: null, local: null, concluido: false },
-  { id: 9, titulo: 'Ensaio da cerimônia', data: em(21), hora: '19:30', local: 'Igreja Matriz', concluido: false },
-  { id: 10, titulo: 'Entrega dos convites', data: em(30), hora: null, local: null, concluido: false },
-];
+/** A API exige data e hora. Compromisso sem hora é gravado às 23:59 e volta como "sem hora". */
+const HORA_SEM_HORARIO = '23:59';
+
+/** Antecedência padrão do lembrete, em dias (a tela não edita). */
+const ANTECEDENCIA_PADRAO = 7;
+
+/** Converte o instante UTC da API em data (aaaa-mm-dd) e hora (HH:mm) de Brasília, sem depender do fuso do navegador. */
+function separarDataHora(dataHoraUtc: string): { data: string; hora: string | null } {
+  // Sem "Z" ou fuso no texto, o JavaScript entenderia como horário local: força UTC
+  const texto = /[zZ]|[+-]\d{2}:\d{2}$/.test(dataHoraUtc) ? dataHoraUtc : `${dataHoraUtc}Z`;
+  const brasilia = new Date(new Date(texto).getTime() + DESLOCAMENTO_HORAS * 3_600_000);
+  const iso = brasilia.toISOString(); // lido em UTC, já deslocado
+  const hora = iso.slice(11, 16);
+
+  return { data: iso.slice(0, 10), hora: hora === HORA_SEM_HORARIO ? null : hora };
+}
+
+function paraCompromisso(r: CompromissoApi): Compromisso {
+  const { data, hora } = separarDataHora(r.dataHora);
+  return {
+    id: r.id,
+    titulo: r.titulo,
+    tipo: r.tipo,
+    data,
+    hora,
+    local: r.local,
+    observacoes: r.observacoes,
+    concluido: r.status === 'Concluido',
+    antecedenciaLembreteDias: r.antecedenciaLembreteDias,
+  };
+}
 
 @Injectable({ providedIn: 'root' })
 export class CompromissosService {
-  private readonly banco: Compromisso[] = EXEMPLOS.map((c) => ({ ...c }));
-  private proximoId = 100;
+  private readonly http = inject(HttpClient);
 
   listar(): Observable<Compromisso[]> {
-    return of(this.banco.map((c) => ({ ...c })));
+    return this.http
+      .get<CompromissoApi[]>(`${API}/compromissos`)
+      .pipe(map((lista) => lista.map(paraCompromisso)));
   }
 
   criar(dados: DadosCompromisso): Observable<Compromisso> {
-    const novo: Compromisso = { id: this.proximoId++, ...dados, titulo: dados.titulo.trim(), concluido: false };
-    this.banco.push(novo);
-    return of({ ...novo });
+    const corpo = this.montarCorpo(dados, false, ANTECEDENCIA_PADRAO);
+    return this.http.post<CompromissoApi>(`${API}/compromissos`, corpo).pipe(map(paraCompromisso));
   }
 
-  atualizar(id: number, dados: DadosCompromisso): Observable<Compromisso> {
-    const atual = this.banco.find((c) => c.id === id);
-    if (!atual) return throwError(() => new Error('Compromisso não encontrado.'));
-
-    Object.assign(atual, { ...dados, titulo: dados.titulo.trim() });
-    return of({ ...atual });
+  /** Recebe o compromisso atual para manter a situação (concluído) e a antecedência do lembrete. */
+  atualizar(atual: Compromisso, dados: DadosCompromisso): Observable<Compromisso> {
+    const corpo = this.montarCorpo(dados, atual.concluido, atual.antecedenciaLembreteDias);
+    return this.http.put<CompromissoApi>(`${API}/compromissos/${atual.id}`, corpo).pipe(map(paraCompromisso));
   }
 
   excluir(id: number): Observable<void> {
-    const indice = this.banco.findIndex((c) => c.id === id);
-    if (indice < 0) return throwError(() => new Error('Compromisso não encontrado.'));
-
-    this.banco.splice(indice, 1);
-    return of(undefined);
+    return this.http.delete<void>(`${API}/compromissos/${id}`);
   }
 
-  definirConclusao(id: number, concluido: boolean): Observable<Compromisso> {
-    const atual = this.banco.find((c) => c.id === id);
-    if (!atual) return throwError(() => new Error('Compromisso não encontrado.'));
+  /** Não há rota só para concluir: a API recebe o compromisso inteiro com o status novo (PUT). */
+  definirConclusao(atual: Compromisso, concluido: boolean): Observable<Compromisso> {
+    const dados: DadosCompromisso = {
+      titulo: atual.titulo,
+      tipo: atual.tipo,
+      data: atual.data,
+      hora: atual.hora,
+      local: atual.local,
+      observacoes: atual.observacoes,
+    };
+    const corpo = this.montarCorpo(dados, concluido, atual.antecedenciaLembreteDias);
+    return this.http.put<CompromissoApi>(`${API}/compromissos/${atual.id}`, corpo).pipe(map(paraCompromisso));
+  }
 
-    atual.concluido = concluido;
-    return of({ ...atual });
+  private montarCorpo(dados: DadosCompromisso, concluido: boolean, antecedencia: number): SalvarCompromissoApi {
+    return {
+      titulo: dados.titulo.trim(),
+      tipo: dados.tipo,
+      dataHora: `${dados.data}T${dados.hora ?? HORA_SEM_HORARIO}:00`,
+      local: dados.local,
+      observacoes: dados.observacoes,
+      status: concluido ? 'Concluido' : 'Pendente',
+      antecedenciaLembreteDias: antecedencia,
+    };
   }
 }

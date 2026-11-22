@@ -166,7 +166,7 @@
 
     <div class="min-w-0 flex-1">
       <p [class]="compromisso.concluido ? 'text-carvao/50 line-through' : 'text-carvao'" class="text-[15px] font-medium">{{ compromisso.titulo }}</p>
-      <p class="text-sm text-carvao/70">{{ quando(compromisso) }}</p>
+      <p class="text-sm text-carvao/70">{{ quando(compromisso) }} @if (compromisso.tipo) { · {{ compromisso.tipo }} }</p>
       @if (compromisso.local) {
         <p class="text-sm text-carvao/60">{{ compromisso.local }}</p>
       }

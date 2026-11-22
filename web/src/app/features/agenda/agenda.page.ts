@@ -180,7 +180,7 @@ export class AgendaPage {
 
     const edicao = this.emEdicao();
     const requisicao = edicao
-      ? this.compromissosService.atualizar(edicao.id, dados)
+      ? this.compromissosService.atualizar(edicao, dados)
       : this.compromissosService.criar(dados);
 
     requisicao.pipe(finalize(() => this.salvando.set(false))).subscribe({
@@ -220,7 +220,7 @@ export class AgendaPage {
     this.erro.set(null);
 
     this.compromissosService
-      .definirConclusao(compromisso.id, !compromisso.concluido)
+      .definirConclusao(compromisso, !compromisso.concluido)
       .pipe(finalize(() => this.processando.set(null)))
       .subscribe({
         next: (atualizado) =>
