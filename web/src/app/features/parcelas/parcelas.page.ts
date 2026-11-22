@@ -1,5 +1,5 @@
 ﻿import { Component, computed, inject, signal } from '@angular/core';
-import { finalize } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 import { mensagemDeErro } from '../../core/api/erros.util';
 import { formatarData } from '../../core/despesas/parcelas.util';
 import { Parcela } from '../../core/models/parcela.model';
@@ -22,7 +22,7 @@ const CLASSES_BADGE: Record<StatusParcela, string> = {
   pendente: 'bg-bege/50 text-carvao/80',
 };
 
-// Parcelas de todas as despesas, organizadas por mês de vencimento.
+// Parcelas de todas as despesas, organizadas por mês de vencimento (a API devolve um mês por vez).
 @Component({
   selector: 'app-parcelas',
   standalone: true,
@@ -30,6 +30,7 @@ const CLASSES_BADGE: Record<StatusParcela, string> = {
 })
 export class ParcelasPage {
   private readonly parcelasService = inject(ParcelasService);
+  private pedido?: Subscription;
 
   protected readonly hoje = hojeIso();
   protected readonly filtros: { valor: FiltroStatus; rotulo: string }[] = [
@@ -60,6 +61,7 @@ export class ParcelasPage {
     return this.mes().ano === agora.getFullYear() && this.mes().mes === agora.getMonth() + 1;
   });
 
+  // A API já devolve só o mês aberto; o filtro por prefixo é uma segurança extra
   private readonly doMes = computed(() => {
     const { ano, mes } = this.mes();
     const prefixo = `${ano}-${String(mes).padStart(2, '0')}-`;
@@ -101,8 +103,19 @@ export class ParcelasPage {
   });
 
   constructor() {
-    this.parcelasService
-      .listar()
+    this.carregar();
+  }
+
+  /** Busca as parcelas do mês aberto. Se a pessoa trocar de mês rápido, só vale a última resposta. */
+  private carregar(): void {
+    this.pedido?.unsubscribe();
+    this.carregando.set(true);
+    this.erro.set(null);
+    this.parcelas.set([]);
+
+    const { ano, mes } = this.mes();
+    this.pedido = this.parcelasService
+      .listarDoMes(ano, mes)
       .pipe(finalize(() => this.carregando.set(false)))
       .subscribe({
         next: (lista) => this.parcelas.set(lista),
@@ -114,17 +127,20 @@ export class ParcelasPage {
   protected mesAnterior(): void {
     this.mes.update(({ ano, mes }) => (mes === 1 ? { ano: ano - 1, mes: 12 } : { ano, mes: mes - 1 }));
     this.diaSelecionado.set(null);
+    this.carregar();
   }
 
   protected proximoMes(): void {
     this.mes.update(({ ano, mes }) => (mes === 12 ? { ano: ano + 1, mes: 1 } : { ano, mes: mes + 1 }));
     this.diaSelecionado.set(null);
+    this.carregar();
   }
 
   protected irParaHoje(): void {
     const agora = new Date();
     this.mes.set({ ano: agora.getFullYear(), mes: agora.getMonth() + 1 });
     this.diaSelecionado.set(null);
+    this.carregar();
   }
 
   protected selecionarDia(iso: string): void {
@@ -146,7 +162,9 @@ export class ParcelasPage {
       .pipe(finalize(() => this.processando.set(null)))
       .subscribe({
         next: (atualizada) =>
-          this.parcelas.update((lista) => lista.map((p) => (p.id === atualizada.id ? atualizada : p))),
+          this.parcelas.update((lista) =>
+            lista.map((p) => (p.id === atualizada.id ? { ...p, paga: atualizada.paga } : p)),
+          ),
         error: (erro: unknown) => this.erro.set(mensagemDeErro(erro)),
       });
   }

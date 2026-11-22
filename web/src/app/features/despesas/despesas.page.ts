@@ -3,13 +3,15 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { mensagemDeErro } from '../../core/api/erros.util';
-import { CATEGORIAS, Despesa, NovaDespesa, StatusDespesa } from '../../core/models/despesa.model';
+import { Despesa, NovaDespesa, StatusDespesa } from '../../core/models/despesa.model';
 import { DespesasService } from '../../core/despesas/despesas.service';
 import { formatarData } from '../../core/despesas/parcelas.util';
 import { NovaDespesaModal } from './nova-despesa.modal';
 import { AssinaturaService } from '../../core/assinatura/assinatura.service';
 import { LimitePlanoModal } from '../assinatura/limite-plano.modal';
 import { ConfirmarExclusaoModal } from '../compartilhado/confirmar-exclusao.modal';
+import { CategoriasService } from '../../core/categorias/categorias.service';
+import { DetalhesDespesaModal} from './detalhes-despesa.modal';
 
 
 type FiltroTipo = 'todas' | 'parceladas' | 'avista';
@@ -36,7 +38,7 @@ const CLASSES_STATUS: Record<StatusDespesa, string> = {
 @Component({
   selector: 'app-despesas',
   standalone: true,
-  imports: [ NovaDespesaModal, LimitePlanoModal, NgTemplateOutlet, ConfirmarExclusaoModal ],
+  imports: [ NovaDespesaModal, LimitePlanoModal, NgTemplateOutlet, ConfirmarExclusaoModal, DetalhesDespesaModal ],
   templateUrl: './despesas.page.html',
 })
 export class DespesasPage {
@@ -44,7 +46,8 @@ export class DespesasPage {
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
 
-  protected readonly categorias = CATEGORIAS;
+  private readonly categoriasService = inject(CategoriasService);
+  protected readonly categorias = this.categoriasService.lista;
   protected readonly statusOpcoes = (Object.keys(ROTULOS_STATUS) as StatusDespesa[]).map((valor) => ({
     valor,
     rotulo: ROTULOS_STATUS[valor],
@@ -75,7 +78,7 @@ export class DespesasPage {
 
     return this.despesas()
       .filter((d) => tipo === 'todas' || (tipo === 'parceladas' ? d.parcelas > 1 : d.parcelas === 1))
-      .filter((d) => categoria === 'todas' || d.categoria === categoria)
+      .filter((d) => categoria === 'todas' || d.categoriaId === Number(categoria))
       .filter((d) => status === 'todos' || d.status === status)
       .sort((a, b) => a.vencimento.localeCompare(b.vencimento));
   });
@@ -99,6 +102,7 @@ export class DespesasPage {
 
   constructor() {
     this.assinaturaService.obter().subscribe((a) => this.limiteDespesas.set(a.limiteDespesas));
+    this.categoriasService.carregar();
     this.carregar();
 
     // O botão "Nova despesa" do resumo chega aqui com ?nova=1 e já abre o modal.
@@ -162,7 +166,7 @@ export class DespesasPage {
 
     const edicao = this.despesaEmEdicao();
     const requisicao = edicao
-      ? this.despesasService.atualizar(edicao.id, dados)
+      ? this.despesasService.atualizar(edicao, dados)
       : this.despesasService.criar(dados);
 
     requisicao.pipe(finalize(() => this.salvando.set(false))).subscribe({
@@ -268,5 +272,35 @@ export class DespesasPage {
   protected verPlanos(): void {
     this.modalLimite.set(false);
     void this.router.navigateByUrl('/plano');
+  }
+
+  // ---------- Detalhes ----------
+  private readonly detalhesId = signal<number | null>(null);
+  /** Sempre a versão mais recente da lista: o status muda quando uma parcela é paga ou desfeita. */
+  protected readonly detalhes = computed(() => this.despesas().find((d) => d.id === this.detalhesId()) ?? null);
+
+  protected abrirDetalhes(despesa: Despesa): void {
+    this.detalhesId.set(despesa.id);
+  }
+
+  protected fecharDetalhes(): void {
+    this.detalhesId.set(null);
+  }
+
+  protected editarDoDetalhe(): void {
+    const despesa = this.detalhes();
+    this.detalhesId.set(null);
+    if (despesa) this.editar(despesa);
+  }
+
+  protected excluirDoDetalhe(): void {
+    const despesa = this.detalhes();
+    this.detalhesId.set(null);
+    if (despesa) this.pedirExclusao(despesa);
+  }
+
+  /** Uma parcela foi paga ou desfeita dentro dos detalhes: recarrega a lista para atualizar o status. */
+  protected aoMudarPagamento(): void {
+    this.carregar();
   }
 }

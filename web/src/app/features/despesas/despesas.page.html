@@ -35,8 +35,8 @@
 
       <select aria-label="Categoria" (change)="mudarCategoria($event)" class="rounded-xl border border-bege/70 bg-white/60 px-4 py-2.5 text-[14px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
         <option value="todas">Todas as categorias</option>
-        @for (categoria of categorias; track categoria) {
-          <option [value]="categoria">{{ categoria }}</option>
+        @for (categoria of categorias(); track categoria.id) {
+          <option [value]="categoria.id">{{ categoria.nome }}</option>
         }
       </select>
 
@@ -89,6 +89,10 @@
               </td>
               <td class="py-4 pl-2 text-right">
                 <div class="flex items-center gap-1">
+                  <button type="button" (click)="abrirDetalhes(despesa)" title="Ver detalhes" [attr.aria-label]="'Ver detalhes de ' + despesa.descricao"
+                          class="grid h-9 w-9 place-items-center rounded-full text-carvao/60 transition hover:bg-areia hover:text-carvao focus:outline-none focus-visible:ring-2 focus-visible:ring-dourado/30">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                  </button>
                   <button type="button" (click)="editar(despesa)" title="Editar" [attr.aria-label]="'Editar ' + despesa.descricao"
                           class="grid h-9 w-9 place-items-center rounded-full text-carvao/60 transition hover:bg-areia hover:text-carvao focus:outline-none focus-visible:ring-2 focus-visible:ring-dourado/30">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
@@ -132,6 +136,10 @@
             </span>
             <span class="flex-1 text-right text-xs text-carvao/70">Vence em {{ data(despesa.vencimento) }}</span>
             <div class="flex items-center gap-1">
+              <button type="button" (click)="abrirDetalhes(despesa)" title="Ver detalhes" [attr.aria-label]="'Ver detalhes de ' + despesa.descricao"
+                      class="grid h-9 w-9 place-items-center rounded-full text-carvao/60 transition hover:bg-areia hover:text-carvao focus:outline-none focus-visible:ring-2 focus-visible:ring-dourado/30">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+              </button>
               <button type="button" (click)="editar(despesa)" title="Editar" [attr.aria-label]="'Editar ' + despesa.descricao"
                       class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-carvao/60 transition hover:bg-areia hover:text-carvao focus:outline-none focus-visible:ring-2 focus-visible:ring-dourado/30">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
@@ -189,6 +197,16 @@
   <app-confirmar-exclusao titulo="Excluir despesa?"
     [mensagem]="'“' + despesa.descricao + '” será removida' + (despesa.parcelas > 1 ? ', junto com as ' + despesa.parcelas + ' parcelas.' : '.') + ' Essa ação não pode ser desfeita.'"
     [excluindo]="excluindo()" [erro]="erroExclusao()" (cancelar)="cancelarExclusao()" (confirmar)="confirmarExclusao()" />
+}
+
+@if (detalhes(); as despesaDetalhes) {
+  <app-detalhes-despesa
+    [despesa]="despesaDetalhes"
+    (fechar)="fecharDetalhes()"
+    (editar)="editarDoDetalhe()"
+    (excluir)="excluirDoDetalhe()"
+    (pagamentoAlterado)="aoMudarPagamento()"
+  />
 }
 
 @if (modalLimite()) {

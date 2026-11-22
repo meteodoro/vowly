@@ -7,7 +7,7 @@
 
 /**
  * Divide o valor total em parcelas mensais.
- * Trabalha em centavos para não perder nada: a diferença da divisão vai para a 1ª parcela.
+ * Trabalha em centavos para não perder nada: a diferença da divisão vai para a última parcela (como na API).
  */
 export function gerarParcelas(
   valorTotal: number,
@@ -21,7 +21,7 @@ export function gerarParcelas(
 
   return Array.from({ length: quantidade }, (_, i) => ({
     numero: i + 1,
-    valor: (i === 0 ? base + resto : base) / 100,
+    valor: (i === quantidade - 1 ? base + resto : base) / 100,
     vencimento: somarMeses(ano, mes, dia, i),
   }));
 }

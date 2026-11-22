@@ -1,5 +1,6 @@
-﻿import {AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild, computed, signal, OnInit } from '@angular/core';
-import { CATEGORIAS, NovaDespesa, Despesa } from '../../core/models/despesa.model';
+﻿import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
+import { CategoriasService } from '../../core/categorias/categorias.service';
+import { NovaDespesa, Despesa } from '../../core/models/despesa.model';
 import { formatarData, gerarParcelas } from '../../core/despesas/parcelas.util';
 
 const MAX_PARCELAS = 60;
@@ -21,9 +22,11 @@ export class NovaDespesaModal implements OnInit, AfterViewInit {
 
   @ViewChild('campoDescricao') private campoDescricao?: ElementRef<HTMLInputElement>;
 
-  protected readonly categorias = CATEGORIAS;
+  /** Categorias vindas da API (a tela de despesas as carrega). */
+  protected readonly categorias = inject(CategoriasService).lista;
 
   protected readonly descricao = signal('');
+  /** Id da categoria escolhida, como texto (vazio = nenhuma). */
   protected readonly categoria = signal('');
   protected readonly valorTotal = signal('');
   protected readonly parcelar = signal(true);
@@ -55,12 +58,17 @@ export class NovaDespesaModal implements OnInit, AfterViewInit {
     return this.despesa ? this.despesa.parcelas === 1 : !this.parcelar();
   }
 
+  /** A API não aceita mudar o valor de uma despesa parcelada. */
+  protected get valorBloqueado(): boolean {
+    return this.despesa !== null && this.despesa.parcelas > 1;
+  }
+
   ngOnInit(): void {
     const despesa = this.despesa;
     if (!despesa) return;
 
     this.descricao.set(despesa.descricao);
-    this.categoria.set(despesa.categoria);
+    this.categoria.set(String(despesa.categoriaId));
     this.valorTotal.set(String(despesa.valor));
     this.parcelar.set(false); // o parcelamento não é alterado na edição
     this.primeiroVencimento.set(despesa.vencimento);
@@ -94,7 +102,7 @@ export class NovaDespesaModal implements OnInit, AfterViewInit {
 
     this.salvar.emit({
       descricao: this.descricao().trim(),
-      categoria: this.categoria(),
+      categoriaId: Number(this.categoria()),
       valorTotal: valor,
       parcelas: quantidade,
       primeiroVencimento: this.primeiroVencimento(),
