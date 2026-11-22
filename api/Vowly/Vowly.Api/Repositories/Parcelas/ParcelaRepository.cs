@@ -15,6 +15,19 @@ public record ParcelaPendenteConsulta(
     decimal Valor,
     DateOnly DataVencimento);
 
+// Parcela de qualquer situação, já com os dados da despesa (consulta só de leitura)
+public record ParcelaDoMesConsulta(
+    int ParcelaId,
+    int DespesaId,
+    string DespesaDescricao,
+    string CategoriaNome,
+    int Numero,
+    int TotalParcelas,
+    decimal Valor,
+    DateOnly DataVencimento,
+    DateOnly? DataPagamento,
+    bool Paga);
+
 public interface IParcelaRepository
 {
     Task<List<Parcela>> ListarPorDespesaAsync(int despesaId);
@@ -25,6 +38,8 @@ public interface IParcelaRepository
     Task<int> ContarEmAbertoAsync(int despesaId, int ignorarParcelaId);
     Task<List<ParcelaPendenteConsulta>> ListarPendentesAsync(int casamentoId, DateOnly vencimentoAte);
     void AdicionarVarias(IEnumerable<Parcela> parcelas);
+    Task<List<ParcelaDoMesConsulta>> ListarPorCasamentoAsync(int casamentoId, DateOnly? inicio, DateOnly? fim);
+    Task<int> ContarPorDespesaAsync(int despesaId);
 }
 
 public class ParcelaRepository(AppDbContext context) : IParcelaRepository
@@ -64,4 +79,34 @@ public class ParcelaRepository(AppDbContext context) : IParcelaRepository
             .ToListAsync();
 
     public void AdicionarVarias(IEnumerable<Parcela> parcelas) => context.Parcelas.AddRange(parcelas);
+    
+    // Sem datas = todas as parcelas do casamento; com datas = só as que vencem no intervalo
+    public Task<List<ParcelaDoMesConsulta>> ListarPorCasamentoAsync(
+        int casamentoId, DateOnly? inicio, DateOnly? fim)
+    {
+        IQueryable<Parcela> consulta = context.Parcelas
+            .AsNoTracking()
+            .Where(p => p.Despesa.CasamentoId == casamentoId);
+
+        if (inicio is not null && fim is not null)
+            consulta = consulta.Where(p => p.DataVencimento >= inicio && p.DataVencimento <= fim);
+
+        return consulta
+            .OrderBy(p => p.DataVencimento).ThenBy(p => p.DespesaId).ThenBy(p => p.Numero)
+            .Select(p => new ParcelaDoMesConsulta(
+                p.Id,
+                p.DespesaId,
+                p.Despesa.Descricao,
+                p.Despesa.Categoria.Nome,
+                p.Numero,
+                p.Despesa.Parcelas.Count,
+                p.Valor,
+                p.DataVencimento,
+                p.DataPagamento,
+                p.Paga))
+            .ToListAsync();
+    }
+
+    public Task<int> ContarPorDespesaAsync(int despesaId) =>
+        context.Parcelas.CountAsync(p => p.DespesaId == despesaId);
 }

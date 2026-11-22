@@ -20,6 +20,14 @@ public class CriarDespesaRequest
 
     public int? FornecedorId { get; set; }
 
+    // À vista = 1 parcela. Toda despesa nova nasce com suas parcelas.
+    [Range(1, 60, ErrorMessage = "A quantidade de parcelas deve ficar entre 1 e 60.")]
+    public int QuantidadeParcelas { get; set; } = 1;
+
+    // Vencimento da 1ª parcela (nas demais, +1 mês cada)
+    public required DateOnly PrimeiroVencimento { get; set; }
+
+    // Só vale para despesa à vista (APagar ou Paga). Parcelada começa sempre como APagar no pedido.
     [EnumDataType(typeof(StatusDespesa))]
     public StatusDespesa Status { get; set; } = StatusDespesa.APagar;
 }

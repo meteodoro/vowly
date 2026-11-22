@@ -10,6 +10,7 @@ using Vowly.Api.Repositories.Despesas;
 using Vowly.Api.Repositories.Fornecedores;
 using Vowly.Api.Services.Assinaturas;
 using Vowly.Api.Services.Comum;
+using Vowly.Api.Services.Parcelas;
 
 namespace Vowly.Api.Services.Despesas;
 
@@ -70,6 +71,16 @@ public class DespesaService(
         if (request.Status == StatusDespesa.EmPagamento)
             return Resultado<DespesaResponse>.Falha(TipoErro.Invalido, StatusAutomatico);
 
+        var quantidade = request.QuantidadeParcelas;
+
+        if (quantidade > 1 && request.Status != StatusDespesa.APagar)
+            return Resultado<DespesaResponse>.Falha(TipoErro.Invalido,
+                "Uma despesa parcelada começa como 'a pagar'. Marque as parcelas como pagas depois.");
+
+        if (request.ValorTotal < quantidade * 0.01m)
+            return Resultado<DespesaResponse>.Falha(TipoErro.Invalido,
+                "O valor da despesa é pequeno demais para essa quantidade de parcelas.");
+
         var erroReferencia = await ValidarReferenciasAsync(
             casamentoId.Value, request.CategoriaId, request.FornecedorId);
         if (erroReferencia is not null)
@@ -84,6 +95,21 @@ public class DespesaService(
             return Resultado<DespesaResponse>.Falha(TipoErro.Conflito,
                 $"O plano gratuito permite até {limite} despesas. Assine o Premium para cadastrar mais.");
 
+        // À vista paga: a única parcela já nasce paga, na data de hoje
+        var hoje = DataLocal.Hoje();
+        var aVistaPaga = quantidade == 1 && request.Status == StatusDespesa.Paga;
+
+        var parcelas = ParcelasCalculadora.Gerar(request.ValorTotal, quantidade, request.PrimeiroVencimento)
+            .Select(p => new Parcela
+            {
+                Numero = p.Numero,
+                Valor = p.Valor,
+                DataVencimento = p.DataVencimento,
+                Paga = aVistaPaga,
+                DataPagamento = aVistaPaga ? hoje : null
+            })
+            .ToList();
+
         var despesa = new Despesa
         {
             CasamentoId = casamentoId.Value,
@@ -92,9 +118,11 @@ public class DespesaService(
             Observacoes = request.Observacoes,
             CategoriaId = request.CategoriaId,
             FornecedorId = request.FornecedorId,
-            Status = request.Status
+            Status = quantidade > 1 ? StatusDespesa.EmPagamento : request.Status,
+            Parcelas = parcelas
         };
 
+        // Despesa e parcelas são gravadas juntas, na mesma transação
         despesaRepository.Adicionar(despesa);
         await unitOfWork.SalvarAsync();
 
@@ -108,7 +136,7 @@ public class DespesaService(
         if (casamentoId is null)
             return Resultado<DespesaResponse>.Falha(TipoErro.NaoEncontrado, SemCasamento);
 
-        var despesa = await despesaRepository.ObterPorCasamentoAsync(casamentoId.Value, id);
+        var despesa = await despesaRepository.ObterComParcelasAsync(casamentoId.Value, id);
         if (despesa is null)
             return Resultado<DespesaResponse>.Falha(TipoErro.NaoEncontrado, NaoEncontrada);
 
@@ -117,9 +145,9 @@ public class DespesaService(
         if (erroReferencia is not null)
             return Resultado<DespesaResponse>.Falha(TipoErro.Invalido, erroReferencia);
 
-        if (await despesaRepository.PossuiParcelasAsync(id))
+        if (despesa.Parcelas.Count > 1)
         {
-            // Com parcelas, o valor e o status dependem delas e não podem ser editados à mão
+            // Parcelada: valor e status dependem das parcelas e não podem ser editados à mão
             if (request.ValorTotal != despesa.ValorTotal)
                 return Resultado<DespesaResponse>.Falha(TipoErro.Conflito,
                     "Não é possível alterar o valor de uma despesa parcelada.");
@@ -128,6 +156,30 @@ public class DespesaService(
         {
             if (request.Status == StatusDespesa.EmPagamento)
                 return Resultado<DespesaResponse>.Falha(TipoErro.Invalido, StatusAutomatico);
+
+            // À vista: a única parcela acompanha valor, vencimento e status da despesa
+            var parcela = despesa.Parcelas.SingleOrDefault();
+            if (parcela is not null)
+            {
+                parcela.Valor = request.ValorTotal;
+
+                if (request.PrimeiroVencimento is not null)
+                    parcela.DataVencimento = request.PrimeiroVencimento.Value;
+
+                if (request.Status == StatusDespesa.Paga)
+                {
+                    if (!parcela.Paga)
+                    {
+                        parcela.Paga = true;
+                        parcela.DataPagamento = DataLocal.Hoje();
+                    }
+                }
+                else
+                {
+                    parcela.Paga = false;
+                    parcela.DataPagamento = null;
+                }
+            }
 
             despesa.ValorTotal = request.ValorTotal;
             despesa.Status = request.Status;
@@ -184,6 +236,19 @@ public class DespesaService(
         CategoriaId = d.CategoriaId,
         CategoriaNome = d.Categoria.Nome,
         FornecedorId = d.FornecedorId,
-        QuantidadeParcelas = d.Parcelas.Count
+        QuantidadeParcelas = d.Parcelas.Count,
+        ProximoVencimento = ProximoVencimento(d.Parcelas)
     };
+
+    private static DateOnly? ProximoVencimento(List<Parcela> parcelas)
+    {
+        if (parcelas.Count == 0)
+            return null;
+
+        var abertas = parcelas.Where(p => !p.Paga).ToList();
+
+        return abertas.Count > 0
+            ? abertas.Min(p => p.DataVencimento)
+            : parcelas.Max(p => p.DataVencimento);
+    }
 }

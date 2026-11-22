@@ -20,7 +20,7 @@ public class CasamentoService(ICasamentoRepository casamentoRepository, IUnitOfW
     private const string SemCasamento = "Você ainda não cadastrou um casamento.";
 
     private static readonly string[] CategoriasPadrao =
-        ["Buffet", "Vestido", "Decoração", "Fotografia", "Música", "Local"];
+        ["Buffet", "Vestido", "Decoração", "Fotografia", "Música", "Local", "Assessoria", "Itens gerais", "Outros"];
 
     public async Task<Resultado<CasamentoResponse>> ObterAsync(string usuarioId)
     {

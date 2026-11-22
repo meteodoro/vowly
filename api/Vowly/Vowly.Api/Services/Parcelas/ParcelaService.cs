@@ -15,6 +15,8 @@ public interface IParcelaService
     Task<Resultado<List<ParcelaResponse>>> GerarAsync(string usuarioId, int despesaId, GerarParcelasRequest request);
     Task<Resultado<ParcelaResponse>> PagarAsync(string usuarioId, int parcelaId, DateOnly? dataPagamento);
     Task<Resultado<ParcelasPendentesResponse>> ListarPendentesAsync(string usuarioId, int dias);
+    Task<Resultado<List<ParcelaDoMesResponse>>> ListarTodasAsync(string usuarioId, int? ano, int? mes);
+    Task<Resultado<ParcelaResponse>> DesfazerPagamentoAsync(string usuarioId, int parcelaId);
 }
 
 public class ParcelaService(
@@ -143,6 +145,67 @@ public class ParcelaService(
             TotalAtrasado = atrasadas.Sum(i => i.Valor),
             TotalAVencer = aVencer.Sum(i => i.Valor)
         });
+    }
+    
+    public async Task<Resultado<List<ParcelaDoMesResponse>>> ListarTodasAsync(string usuarioId, int? ano, int? mes)
+    {
+        var casamentoId = await casamentoRepository.ObterIdPorUsuarioAsync(usuarioId);
+        if (casamentoId is null)
+            return Resultado<List<ParcelaDoMesResponse>>.Falha(TipoErro.NaoEncontrado, SemCasamento);
+
+        if (ano is null != mes is null)
+            return Resultado<List<ParcelaDoMesResponse>>.Falha(TipoErro.Invalido, "Informe mês e ano juntos.");
+
+        DateOnly? inicio = null;
+        DateOnly? fim = null;
+
+        if (ano is not null && mes is not null)
+        {
+            inicio = new DateOnly(ano.Value, mes.Value, 1);
+            fim = inicio.Value.AddMonths(1).AddDays(-1);
+        }
+
+        var parcelas = await parcelaRepository.ListarPorCasamentoAsync(casamentoId.Value, inicio, fim);
+
+        return Resultado<List<ParcelaDoMesResponse>>.Ok(parcelas.Select(p => new ParcelaDoMesResponse
+        {
+            Id = p.ParcelaId,
+            DespesaId = p.DespesaId,
+            DespesaDescricao = p.DespesaDescricao,
+            CategoriaNome = p.CategoriaNome,
+            Numero = p.Numero,
+            TotalParcelas = p.TotalParcelas,
+            Valor = p.Valor,
+            DataVencimento = p.DataVencimento,
+            DataPagamento = p.DataPagamento,
+            Paga = p.Paga
+        }).ToList());
+    }
+
+    public async Task<Resultado<ParcelaResponse>> DesfazerPagamentoAsync(string usuarioId, int parcelaId)
+    {
+        var casamentoId = await casamentoRepository.ObterIdPorUsuarioAsync(usuarioId);
+        if (casamentoId is null)
+            return Resultado<ParcelaResponse>.Falha(TipoErro.NaoEncontrado, SemCasamento);
+
+        var parcela = await parcelaRepository.ObterPorCasamentoAsync(casamentoId.Value, parcelaId);
+        if (parcela is null)
+            return Resultado<ParcelaResponse>.Falha(TipoErro.NaoEncontrado, "Parcela não encontrada.");
+
+        if (!parcela.Paga)
+            return Resultado<ParcelaResponse>.Falha(TipoErro.Conflito, "Esta parcela ainda não foi paga.");
+
+        parcela.Paga = false;
+        parcela.DataPagamento = null;
+
+        // Parcelada volta para "em pagamento"; à vista volta para "a pagar"
+        var total = await parcelaRepository.ContarPorDespesaAsync(parcela.DespesaId);
+        parcela.Despesa.Status = total > 1 ? StatusDespesa.EmPagamento : StatusDespesa.APagar;
+
+        // Parcela e despesa são gravadas juntas, na mesma transação
+        await unitOfWork.SalvarAsync();
+
+        return Resultado<ParcelaResponse>.Ok(Mapear(parcela));
     }
 
     private static ParcelaResponse Mapear(Parcela p) => new()

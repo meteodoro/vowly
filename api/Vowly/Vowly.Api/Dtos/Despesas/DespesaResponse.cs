@@ -13,4 +13,8 @@ public class DespesaResponse
     public string CategoriaNome { get; set; } = string.Empty;
     public int? FornecedorId { get; set; }
     public int QuantidadeParcelas { get; set; }
+
+    // Menor vencimento entre as parcelas em aberto; se todas estão pagas, o da última.
+    // Null só em despesas antigas, criadas antes de toda despesa ter parcelas.
+    public DateOnly? ProximoVencimento { get; set; }
 }

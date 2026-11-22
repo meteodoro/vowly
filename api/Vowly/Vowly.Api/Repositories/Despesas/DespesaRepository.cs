@@ -15,6 +15,7 @@ public interface IDespesaRepository
     Task<bool> ExistePorCasamentoAsync(int casamentoId, int id);
     Task<List<DespesaResumo>> ListarResumosPorCasamentoAsync(int casamentoId);
     Task<Despesa?> ObterPorCasamentoAsync(int casamentoId, int id);
+    Task<Despesa?> ObterComParcelasAsync(int casamentoId, int id);
     Task<int> ContarPorCasamentoAsync(int casamentoId);
     Task<int> ContarPorUsuarioAsync(string usuarioId);
     Task<bool> PossuiParcelasAsync(int id);
@@ -65,6 +66,11 @@ public class DespesaRepository(AppDbContext context) : IDespesaRepository
     
     public Task<Despesa?> ObterPorCasamentoAsync(int casamentoId, int id) =>
         context.Despesas.FirstOrDefaultAsync(d => d.Id == id && d.CasamentoId == casamentoId);
+    
+    public Task<Despesa?> ObterComParcelasAsync(int casamentoId, int id) =>
+        context.Despesas
+            .Include(d => d.Parcelas)
+            .FirstOrDefaultAsync(d => d.Id == id && d.CasamentoId == casamentoId);
 
     public Task<int> ContarPorCasamentoAsync(int casamentoId) =>
         context.Despesas.CountAsync(d => d.CasamentoId == casamentoId);

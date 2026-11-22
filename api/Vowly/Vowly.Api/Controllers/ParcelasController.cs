@@ -39,4 +39,21 @@ public class ParcelaController(IParcelaService parcelaService) : CasalController
         var r = await parcelaService.PagarAsync(UsuarioId, id, request?.DataPagamento);
         return r.Sucesso ? Ok(r.Valor) : Erro(r.Erro, r.Mensagem);
     }
+    
+    // Sem mes/ano: todas as parcelas. Com mes e ano: só as do mês.
+    [HttpGet("parcelas")]
+    public async Task<IActionResult> Listar(
+        [FromQuery, Range(1, 12)] int? mes,
+        [FromQuery, Range(2000, 2100)] int? ano)
+    {
+        var r = await parcelaService.ListarTodasAsync(UsuarioId, ano, mes);
+        return r.Sucesso ? Ok(r.Valor) : Erro(r.Erro, r.Mensagem);
+    }
+
+    [HttpPost("parcelas/{id:int}/desfazer-pagamento")]
+    public async Task<IActionResult> DesfazerPagamento(int id)
+    {
+        var r = await parcelaService.DesfazerPagamentoAsync(UsuarioId, id);
+        return r.Sucesso ? Ok(r.Valor) : Erro(r.Erro, r.Mensagem);
+    }
 }

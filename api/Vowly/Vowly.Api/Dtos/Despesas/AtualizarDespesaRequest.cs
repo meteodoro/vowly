@@ -20,6 +20,9 @@ public class AtualizarDespesaRequest
 
     public int? FornecedorId { get; set; }
 
+    // Só usado em despesa à vista (1 parcela): novo vencimento da parcela
+    public DateOnly? PrimeiroVencimento { get; set; }
+
     [EnumDataType(typeof(StatusDespesa))]
     public StatusDespesa Status { get; set; } = StatusDespesa.APagar;
 }
