@@ -16,7 +16,7 @@
 
     <h2 id="titulo-limite" class="mt-4 font-titulo text-2xl text-carvao">Limite do plano gratuito atingido</h2>
     <p id="texto-limite" class="mt-4 text-[15px] leading-relaxed text-carvao/80">
-      Você atingiu o limite de 20 despesas no plano gratuito. Faça upgrade para continuar organizando tudo sem restrições.
+      Você atingiu o limite de {{ limite ?? 20 }} no plano gratuito. Faça upgrade para continuar organizando tudo sem restrições.
     </p>
 
     <button #botaoConhecer type="button" (click)="conhecer.emit()"

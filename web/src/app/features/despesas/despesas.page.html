@@ -210,7 +210,7 @@
 }
 
 @if (modalLimite()) {
-  <app-limite-plano (conhecer)="verPlanos()" (fechar)="fecharLimite()" />
+  <app-limite-plano [limite]="limiteDespesas()" (conhecer)="verPlanos()" (fechar)="fecharLimite()" />
 }
 
 <ng-template #iconeCategoria let-categoria>

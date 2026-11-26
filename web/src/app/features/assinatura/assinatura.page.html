@@ -44,7 +44,7 @@
 
   <!-- ========== PLANOS ========== -->
   <section class="mt-6 grid gap-4 md:grid-cols-2" aria-label="Planos disponíveis">
-    @for (plano of planos; track plano.id) {
+    @for (plano of planos(); track plano.id) {
       <article class="cartao relative flex flex-col" [class]="plano.destaque ? 'ring-1 ring-dourado/50' : ''">
 
         @if (plano.destaque) {
@@ -68,11 +68,54 @@
             <button type="button" disabled class="w-full rounded-full border border-dourado px-6 py-3.5 text-[16px] font-medium text-dourado opacity-80">
               Plano atual
             </button>
+
+            <!-- Situação do Premium: validade, cancelar e reativar -->
+            @if (plano.id === 'premium' && assinatura(); as atual) {
+              @if (atual.situacao === 'premium_ativo') {
+                <p class="mt-3 text-center text-sm text-carvao/70">Premium válido até {{ data(atual.validoAte) }}.</p>
+
+                @if (confirmandoCancelamento()) {
+                  <p class="mt-3 text-center text-sm text-carvao/80">
+                    Cancelar a assinatura? O Premium continua valendo até {{ data(atual.validoAte) }}.
+                  </p>
+                  <div class="mt-3 flex items-center justify-center gap-3">
+                    <button type="button" (click)="desistirDoCancelamento()" [disabled]="processando()"
+                            class="rounded-full border border-bege bg-creme px-5 py-2.5 text-sm text-carvao transition hover:bg-areia disabled:opacity-50">
+                      Voltar
+                    </button>
+                    <button type="button" (click)="cancelar()" [disabled]="processando()"
+                            class="rounded-full bg-[#D98F86] px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50">
+                      {{ processando() ? 'Cancelando...' : 'Cancelar assinatura' }}
+                    </button>
+                  </div>
+                } @else {
+                  <div class="mt-2 text-center">
+                    <button type="button" (click)="pedirCancelamento()" [disabled]="processando()"
+                            class="text-sm text-carvao/70 underline underline-offset-2 transition hover:text-carvao disabled:opacity-50">
+                      Cancelar assinatura
+                    </button>
+                  </div>
+                }
+              } @else if (atual.situacao === 'premium_cancelado') {
+                <p class="mt-3 text-center text-sm text-[#A8564C]">
+                  Assinatura cancelada. O Premium vale até {{ data(atual.validoAte) }}.
+                </p>
+                <div class="mt-3 text-center">
+                  <button type="button" (click)="reativar()" [disabled]="processando()"
+                          class="rounded-full bg-dourado px-6 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50">
+                    {{ processando() ? 'Reativando...' : 'Reativar assinatura' }}
+                  </button>
+                </div>
+              }
+            }
           } @else if (plano.id === 'premium') {
             <button type="button" (click)="fazerUpgrade()" [disabled]="processando() || carregando()"
                     class="w-full rounded-full bg-dourado px-6 py-3.5 text-[16px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
               {{ processando() ? 'Processando...' : 'Fazer upgrade' }}
             </button>
+            @if (assinatura()?.situacao === 'premium_vencido') {
+              <p class="mt-3 text-center text-sm text-carvao/70">Seu Premium venceu em {{ data(assinatura()?.validoAte ?? null) }}.</p>
+            }
           }
         </div>
       </article>

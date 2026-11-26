@@ -1,5 +1,8 @@
 ﻿export type IdPlano = 'gratuito' | 'premium';
 
+/** Situação detalhada do plano. "premium_cancelado" ainda é Premium até a data de validade. */
+export type SituacaoPlano = 'gratuito' | 'premium_ativo' | 'premium_cancelado' | 'premium_vencido';
+
 /** Plano à venda, como aparece na tela de assinatura. */
 export interface Plano {
   id: IdPlano;
@@ -17,4 +20,9 @@ export interface Assinatura {
   /** Limite de despesas do plano, ou null quando é ilimitado. */
   limiteDespesas: number | null;
   despesasUsadas: number;
+  situacao: SituacaoPlano;
+  /** Até quando o Premium vale (aaaa-mm-dd, horário de Brasília), ou null no plano gratuito. */
+  validoAte: string | null;
+  /** Preço mensal do Premium, vindo da API. */
+  precoPremium: number;
 }

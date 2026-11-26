@@ -1,34 +1,57 @@
-﻿import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { Assinatura, IdPlano } from '../models/assinatura.model';
+﻿import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+import { API } from '../api/api.config';
+import { AssinaturaApi, SituacaoPlanoApi } from '../api/assinatura-api.model';
+import { Assinatura, SituacaoPlano } from '../models/assinatura.model';
 
-/** Limite de despesas do plano gratuito. Baixe este valor para ver o aviso de limite na tela de despesas. */
+/** Limite padrão do plano gratuito. Só é usado como reserva: o valor real vem da API (GET /assinatura). */
 export const LIMITE_GRATUITO = 20;
 
-// Dados de exemplo. TODO: trocar pelas chamadas HttpClient quando a API estiver pronta
-// (GET /assinatura e o início do pagamento do upgrade).
-const DESPESAS_EXEMPLO = 12;
+const SITUACAO_DO_FRONT: Record<SituacaoPlanoApi, SituacaoPlano> = {
+  Gratuito: 'gratuito',
+  PremiumAtivo: 'premium_ativo',
+  PremiumCancelado: 'premium_cancelado',
+  PremiumVencido: 'premium_vencido',
+};
+
+/** A API guarda em UTC e considera o horário de Brasília (UTC-3): devolve a data (aaaa-mm-dd) de Brasília. */
+function dataDeBrasilia(utc: string | null): string | null {
+  if (!utc) return null;
+  const texto = /[zZ]|[+-]\d{2}:\d{2}$/.test(utc) ? utc : `${utc}Z`;
+  return new Date(new Date(texto).getTime() - 3 * 3_600_000).toISOString().slice(0, 10);
+}
+
+function paraAssinatura(r: AssinaturaApi): Assinatura {
+  return {
+    // Premium vencido volta a ser gratuito; cancelado continua Premium até o fim do período pago
+    plano: r.premiumVigente ? 'premium' : 'gratuito',
+    limiteDespesas: r.limiteDespesas,
+    despesasUsadas: r.despesasCadastradas,
+    situacao: SITUACAO_DO_FRONT[r.situacao],
+    validoAte: dataDeBrasilia(r.dataFim),
+    precoPremium: r.precoPremium,
+  };
+}
 
 @Injectable({ providedIn: 'root' })
 export class AssinaturaService {
-  private plano: IdPlano = 'gratuito';
+  private readonly http = inject(HttpClient);
 
   obter(): Observable<Assinatura> {
-    return of(this.montar());
+    return this.http.get<AssinaturaApi>(`${API}/assinatura`).pipe(map(paraAssinatura));
   }
 
   /**
-   * Em produção, o upgrade leva para o pagamento (checkout) e o plano só muda
-   * depois que o pagamento é confirmado. Aqui ele muda na hora, só para testar a tela.
+   * POST /assinatura/assinar. A cobrança é simulada (TCC): nenhum pagamento real é processado.
+   * Também reativa uma assinatura cancelada que ainda está dentro do período pago, sem nova cobrança.
    */
   fazerUpgrade(): Observable<Assinatura> {
-    this.plano = 'premium';
-    return of(this.montar());
+    return this.http.post<AssinaturaApi>(`${API}/assinatura/assinar`, {}).pipe(map(paraAssinatura));
   }
 
-  private montar(): Assinatura {
-    return this.plano === 'premium'
-      ? { plano: 'premium', limiteDespesas: null, despesasUsadas: DESPESAS_EXEMPLO }
-      : { plano: 'gratuito', limiteDespesas: LIMITE_GRATUITO, despesasUsadas: DESPESAS_EXEMPLO };
+  /** POST /assinatura/cancelar. O Premium continua valendo até o fim do período já pago. */
+  cancelar(): Observable<Assinatura> {
+    return this.http.post<AssinaturaApi>(`${API}/assinatura/cancelar`, {}).pipe(map(paraAssinatura));
   }
 }
