@@ -6,7 +6,14 @@ using Vowly.Api.Models;
 namespace Vowly.Api.Repositories.Despesas;
 
 // Dados mínimos de cada despesa para o resumo financeiro (consulta só de leitura)
-public record DespesaResumo(decimal ValorTotal, bool Paga, bool TemParcelas, decimal ValorParcelasPagas);
+public record DespesaResumo(
+    decimal ValorTotal,
+    bool Paga,
+    bool TemParcelas,
+    decimal ValorParcelasPagas,
+    bool EmPagamento,
+    int CategoriaId,
+    string CategoriaNome);
 
 public interface IDespesaRepository
 {
@@ -52,7 +59,7 @@ public class DespesaRepository(AppDbContext context) : IDespesaRepository
 
     public Task<bool> ExistePorCasamentoAsync(int casamentoId, int id) =>
         context.Despesas.AnyAsync(d => d.Id == id && d.CasamentoId == casamentoId);
-    
+
     public Task<List<DespesaResumo>> ListarResumosPorCasamentoAsync(int casamentoId) =>
         context.Despesas
             .AsNoTracking()
@@ -61,12 +68,15 @@ public class DespesaRepository(AppDbContext context) : IDespesaRepository
                 d.ValorTotal,
                 d.Status == StatusDespesa.Paga,
                 d.Parcelas.Any(),
-                d.Parcelas.Where(p => p.Paga).Sum(p => p.Valor)))
+                d.Parcelas.Where(p => p.Paga).Sum(p => p.Valor),
+                d.Status == StatusDespesa.EmPagamento,
+                d.CategoriaId,
+                d.Categoria.Nome))
             .ToListAsync();
-    
+
     public Task<Despesa?> ObterPorCasamentoAsync(int casamentoId, int id) =>
         context.Despesas.FirstOrDefaultAsync(d => d.Id == id && d.CasamentoId == casamentoId);
-    
+
     public Task<Despesa?> ObterComParcelasAsync(int casamentoId, int id) =>
         context.Despesas
             .Include(d => d.Parcelas)
@@ -74,7 +84,7 @@ public class DespesaRepository(AppDbContext context) : IDespesaRepository
 
     public Task<int> ContarPorCasamentoAsync(int casamentoId) =>
         context.Despesas.CountAsync(d => d.CasamentoId == casamentoId);
-    
+
     public Task<int> ContarPorUsuarioAsync(string usuarioId) =>
         context.Despesas.CountAsync(d => d.Casamento.UsuarioId == usuarioId);
 

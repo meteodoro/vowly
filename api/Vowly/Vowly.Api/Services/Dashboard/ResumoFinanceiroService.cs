@@ -33,9 +33,19 @@ public class ResumoFinanceiroService(
             Comprometido = resumo.Comprometido,
             Pago = resumo.Pago,
             APagar = resumo.APagar,
+            EmPagamento = resumo.EmPagamento,
+            NaoIniciado = resumo.NaoIniciado,
             Saldo = resumo.Saldo,
             Percentual = resumo.Percentual,
-            Alerta = resumo.Alerta
+            Alerta = resumo.Alerta,
+            PorCategoria = resumo.PorCategoria
+                .Select(c => new GastoCategoriaResponse
+                {
+                    CategoriaId = c.CategoriaId,
+                    Nome = c.Nome,
+                    Valor = c.Valor
+                })
+                .ToList()
         });
     }
 }

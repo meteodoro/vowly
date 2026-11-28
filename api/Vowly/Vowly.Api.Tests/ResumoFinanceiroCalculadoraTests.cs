@@ -6,11 +6,16 @@ namespace Vowly.Api.Tests;
 
 public class ResumoFinanceiroCalculadoraTests
 {
-    private static DespesaResumo AVista(decimal valor, bool paga) =>
-        new(valor, paga, TemParcelas: false, ValorParcelasPagas: 0m);
+    private static DespesaResumo AVista(
+        decimal valor, bool paga, int categoriaId = 1, string categoria = "Buffet") =>
+        new(valor, paga, TemParcelas: false, ValorParcelasPagas: 0m,
+            EmPagamento: false, CategoriaId: categoriaId, CategoriaNome: categoria);
 
-    private static DespesaResumo Parcelada(decimal valor, decimal pagoEmParcelas, bool quitada = false) =>
-        new(valor, quitada, TemParcelas: true, ValorParcelasPagas: pagoEmParcelas);
+    // Parcelada com pelo menos uma parcela paga e não quitada = status EmPagamento (como a API grava).
+    private static DespesaResumo Parcelada(
+        decimal valor, decimal pagoEmParcelas, bool quitada = false, int categoriaId = 1, string categoria = "Buffet") =>
+        new(valor, quitada, TemParcelas: true, ValorParcelasPagas: pagoEmParcelas,
+            EmPagamento: pagoEmParcelas > 0 && !quitada, CategoriaId: categoriaId, CategoriaNome: categoria);
 
     [Fact]
     public void SemDespesas_TudoZeradoESaldoIgualAoOrcamento()
@@ -20,9 +25,12 @@ public class ResumoFinanceiroCalculadoraTests
         Assert.Equal(0m, r.Comprometido);
         Assert.Equal(0m, r.Pago);
         Assert.Equal(0m, r.APagar);
+        Assert.Equal(0m, r.EmPagamento);
+        Assert.Equal(0m, r.NaoIniciado);
         Assert.Equal(10000m, r.Saldo);
         Assert.Equal(0m, r.Percentual);
         Assert.Equal(NivelAlerta.Normal, r.Alerta);
+        Assert.Empty(r.PorCategoria);
     }
 
     [Fact]
@@ -65,6 +73,8 @@ public class ResumoFinanceiroCalculadoraTests
         Assert.Equal(12000m, r.Comprometido);
         Assert.Equal(12000m, r.Pago);
         Assert.Equal(0m, r.APagar);
+        Assert.Equal(0m, r.EmPagamento);
+        Assert.Equal(0m, r.NaoIniciado);
     }
 
     [Fact]
@@ -85,6 +95,60 @@ public class ResumoFinanceiroCalculadoraTests
         Assert.Equal(38000m, r.Saldo);
         Assert.Equal(36.7m, r.Percentual);
         Assert.Equal(NivelAlerta.Normal, r.Alerta);
+    }
+
+    [Fact]
+    public void EmPagamento_ESoOQueFaltaDasDespesasIniciadas()
+    {
+        var despesas = new[]
+        {
+            AVista(2000m, paga: false),                  // não iniciada
+            Parcelada(12000m, pagoEmParcelas: 4000m),    // iniciada: faltam 8.000
+            Parcelada(6000m, pagoEmParcelas: 0m)         // parcelada sem nenhuma paga: não iniciada
+        };
+
+        var r = ResumoFinanceiroCalculadora.Calcular(60000m, despesas);
+
+        Assert.Equal(20000m, r.Comprometido);
+        Assert.Equal(4000m, r.Pago);
+        Assert.Equal(16000m, r.APagar);
+        Assert.Equal(8000m, r.EmPagamento);
+        Assert.Equal(8000m, r.NaoIniciado);
+        Assert.Equal(r.APagar, r.EmPagamento + r.NaoIniciado);
+    }
+
+    [Fact]
+    public void PorCategoria_SomaPorCategoriaEOrdenaDoMaiorParaOMenor()
+    {
+        var despesas = new[]
+        {
+            AVista(1000m, paga: false, categoriaId: 2, categoria: "Vestido"),
+            AVista(5000m, paga: true, categoriaId: 1, categoria: "Buffet"),
+            Parcelada(3000m, pagoEmParcelas: 1000m, categoriaId: 1, categoria: "Buffet"),
+            AVista(2000m, paga: false, categoriaId: 3, categoria: "Música")
+        };
+
+        var r = ResumoFinanceiroCalculadora.Calcular(60000m, despesas);
+
+        Assert.Equal(3, r.PorCategoria.Count);
+        Assert.Equal(new GastoCategoria(1, "Buffet", 8000m), r.PorCategoria[0]);
+        Assert.Equal(new GastoCategoria(3, "Música", 2000m), r.PorCategoria[1]);
+        Assert.Equal(new GastoCategoria(2, "Vestido", 1000m), r.PorCategoria[2]);
+        Assert.Equal(r.Comprometido, r.PorCategoria.Sum(c => c.Valor));
+    }
+
+    [Fact]
+    public void PorCategoria_DesempataPeloNome()
+    {
+        var despesas = new[]
+        {
+            AVista(1000m, paga: false, categoriaId: 2, categoria: "Vestido"),
+            AVista(1000m, paga: false, categoriaId: 1, categoria: "Buffet")
+        };
+
+        var r = ResumoFinanceiroCalculadora.Calcular(60000m, despesas);
+
+        Assert.Equal(["Buffet", "Vestido"], r.PorCategoria.Select(c => c.Nome));
     }
 
     [Theory]
