@@ -5,6 +5,7 @@ namespace Vowly.Api.Dtos.Auth;
 public class RegistrarRequest
 {
     [Required]
+    [StringLength(60, MinimumLength = 2)]
     public string Nome { get; set; } = string.Empty;
 
     [Required]

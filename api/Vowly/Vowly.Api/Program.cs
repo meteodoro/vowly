@@ -31,6 +31,8 @@ using Vowly.Api.Services.Auth;
 using Vowly.Api.Services.Comum;
 using Vowly.Api.Services.Email;
 using Microsoft.AspNetCore.HttpOverrides;
+using Vowly.Api.Repositories.Contas;
+using Vowly.Api.Services.Contas;
 
 
 namespace Vowly.Api;
@@ -93,6 +95,7 @@ public class Program
         builder.Services.AddScoped<IParcelaRepository, ParcelaRepository>();
         builder.Services.AddScoped<ICompromissoRepository, CompromissoRepository>();
         builder.Services.AddScoped<ICobrancaRepository, CobrancaRepository>();
+        builder.Services.AddScoped<IContaRepository, ContaRepository>(); 
 
         // Services
         builder.Services.AddScoped<ITokenService, TokenService>();
@@ -105,6 +108,7 @@ public class Program
         builder.Services.AddScoped<IResumoFinanceiroService, ResumoFinanceiroService>();
         builder.Services.AddScoped<ICompromissoService, CompromissoService>();
         builder.Services.AddScoped<IRelatorioEmpresaService, RelatorioEmpresaService>();
+        builder.Services.AddScoped<IContaService, ContaService>();     
         
         builder.Services.Configure<ForwardedHeadersOptions>(o =>
             o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);

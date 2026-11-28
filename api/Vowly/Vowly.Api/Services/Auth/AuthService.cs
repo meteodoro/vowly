@@ -31,7 +31,8 @@ public class AuthService(
         {
             UserName = request.Email,
             Email = request.Email,
-            Nome = request.Nome
+            Nome = request.Nome.Trim()
+            
         };
 
         var resultado = await userManager.CreateAsync(usuario, request.Senha);

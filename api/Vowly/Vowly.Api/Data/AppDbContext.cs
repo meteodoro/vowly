@@ -41,6 +41,13 @@ public class AppDbContext : IdentityDbContext<Usuario>
             .HasForeignKey<Assinatura>(a => a.UsuarioId)
             .OnDelete(DeleteBehavior.Cascade);
         
+        modelBuilder.Entity<Usuario>(u =>
+        {
+            u.Property(x => x.AvisarParcelas).HasDefaultValue(true);
+            u.Property(x => x.AvisarCompromissos).HasDefaultValue(true);
+            u.Property(x => x.AvisarTarefas).HasDefaultValue(true);
+        });
+        
         modelBuilder.Entity<Assinatura>()
             .Property(a => a.ValorMensal)
             .HasPrecision(18, 2);
