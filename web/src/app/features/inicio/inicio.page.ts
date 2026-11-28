@@ -3,20 +3,20 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { formatarDiaMes, formatarHora, ordenarCompromissos } from '../../core/agenda/agenda.util';
 import { CompromissosService } from '../../core/agenda/compromissos.service';
+import { ResumoFinanceiroApi } from '../../core/api/dashboard-api.model';
 import { mensagemDeErro } from '../../core/api/erros.util';
 import { dataDeIso } from '../../core/casamento/casamento.util';
 import { DadosCasamentoService } from '../../core/casamento/dados-casamento.service';
-import { DespesasService } from '../../core/despesas/despesas.service';
 import { formatarData } from '../../core/despesas/parcelas.util';
 import { PLANOS } from '../../core/assinatura/planos';
 import { DadosCasamento } from '../../core/models/dados-casamento.model';
 import { Compromisso } from '../../core/models/compromisso.model';
-import { Despesa } from '../../core/models/despesa.model';
 import { Parcela } from '../../core/models/parcela.model';
 import { PerfilService } from '../../core/perfil/perfil.service';
 import { ParcelasService } from '../../core/parcelas/parcelas.service';
 import { StatusParcela, hojeIso, statusDaParcela } from '../../core/parcelas/vencimentos.util';
-import { calcularResumo, distribuirCategorias } from '../../core/resumo/resumo.util';
+import { ResumoService } from '../../core/resumo/resumo.service';
+import { distribuirCategorias } from '../../core/resumo/resumo.util';
 import { CasamentoModal } from '../casamento/casamento.modal';
 import { AvisosCampainha } from '../shell/avisos/avisos-campainha';
 
@@ -44,7 +44,7 @@ const COR_PARCELA: Record<StatusParcela, string> = {
 const CORES_CATEGORIAS = ['#B88B44', '#A7B88F', '#D98F86', '#D9C9B3'];
 
 // Tela inicial: resumo do orçamento, próximas parcelas e compromissos.
-// Os números vêm das despesas, parcelas e compromissos (services em core/).
+// Os totais financeiros vêm da API (GET /dashboard/resumo); as listas vêm de parcelas e compromissos.
 @Component({
   selector: 'app-inicio',
   standalone: true,
@@ -53,7 +53,7 @@ const CORES_CATEGORIAS = ['#B88B44', '#A7B88F', '#D98F86', '#D9C9B3'];
 })
 export class InicioPage {
   private readonly router = inject(Router);
-  private readonly despesasService = inject(DespesasService);
+  private readonly resumoService = inject(ResumoService);
   private readonly parcelasService = inject(ParcelasService);
   private readonly compromissosService = inject(CompromissosService);
   private readonly casamentoService = inject(DadosCasamentoService);
@@ -77,28 +77,32 @@ export class InicioPage {
   protected readonly erroCasamento = signal<string | null>(null);
 
   // ---------- Dados carregados ----------
-  private readonly despesas = signal<Despesa[]>([]);
+  private readonly resumo = signal<ResumoFinanceiroApi | null>(null);
   private readonly parcelasBase = signal<Parcela[]>([]);
   private readonly compromissosBase = signal<Compromisso[]>([]);
 
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
 
-  // ---------- Resumo financeiro ----------
-  private readonly resumo = computed(() => calcularResumo(this.despesas(), this.parcelasBase()));
+  // ---------- Resumo financeiro (calculado na API) ----------
+  protected readonly comprometido = computed(() => this.resumo()?.comprometido ?? 0);
+  protected readonly pago = computed(() => this.resumo()?.pago ?? 0);
+  protected readonly aPagar = computed(() => this.resumo()?.aPagar ?? 0);
+  protected readonly emPagamento = computed(() => this.resumo()?.emPagamento ?? 0);
+  protected readonly naoIniciado = computed(() => this.resumo()?.naoIniciado ?? 0);
 
-  protected readonly comprometido = computed(() => this.resumo().comprometido);
-  protected readonly pago = computed(() => this.resumo().pago);
-  protected readonly aPagar = computed(() => this.resumo().aPagar);
-  protected readonly emPagamento = computed(() => this.resumo().emPagamento);
-  protected readonly naoIniciado = computed(() => this.resumo().naoIniciado);
-
-  protected readonly comprometidoPct = computed(() => this.percentual(this.comprometido()));
+  protected readonly comprometidoPct = computed(() => Math.round(this.resumo()?.percentual ?? 0));
   protected readonly pagoPct = computed(() => this.percentual(this.pago()));
   protected readonly aPagarPct = computed(() => this.percentual(this.aPagar()));
 
   /** Percentual do anel de progresso: nunca passa de 100, mesmo estourando o orçamento. */
   protected readonly anelPct = computed(() => Math.min(100, this.comprometidoPct()));
+
+  /** Nível de alerta calculado pela API: Normal, Atencao (a partir de 90%) ou Estourado. */
+  protected readonly alerta = computed(() => this.resumo()?.alerta ?? 'Normal');
+
+  /** Quanto passou do orçamento (só tem valor quando o alerta é Estourado). */
+  protected readonly excedente = computed(() => Math.max(0, -(this.resumo()?.saldo ?? 0)));
 
   // ---------- Listas ----------
   /** As 3 próximas parcelas por pagar (as atrasadas vêm primeiro). */
@@ -134,7 +138,7 @@ export class InicioPage {
   );
 
   protected readonly categorias = computed(() =>
-    distribuirCategorias(this.despesas()).map((fatia, indice) => ({
+    distribuirCategorias(this.resumo()?.porCategoria ?? []).map((fatia, indice) => ({
       nome: fatia.nome,
       percentual: fatia.percentual,
       cor: CORES_CATEGORIAS[indice] ?? CORES_CATEGORIAS[CORES_CATEGORIAS.length - 1],
@@ -166,14 +170,14 @@ export class InicioPage {
 
   constructor() {
     forkJoin({
-      despesas: this.despesasService.listar(),
+      resumo: this.resumoService.obter(),
       parcelas: this.parcelasService.listar(),
       compromissos: this.compromissosService.listar(),
     })
       .pipe(finalize(() => this.carregando.set(false)))
       .subscribe({
-        next: ({ despesas, parcelas, compromissos }) => {
-          this.despesas.set(despesas);
+        next: ({ resumo, parcelas, compromissos }) => {
+          this.resumo.set(resumo);
           this.parcelasBase.set(parcelas);
           this.compromissosBase.set(compromissos);
         },
@@ -204,7 +208,11 @@ export class InicioPage {
       .salvar(dados)
       .pipe(finalize(() => this.salvandoCasamento.set(false)))
       .subscribe({
-        next: () => this.editandoCasamento.set(false),
+        next: () => {
+          this.editandoCasamento.set(false);
+          // O orçamento mudou: os percentuais e o alerta precisam ser recalculados pela API.
+          this.recarregarResumo();
+        },
         error: (erro: unknown) => this.erroCasamento.set(mensagemDeErro(erro)),
       });
   }
@@ -212,6 +220,13 @@ export class InicioPage {
   protected novaDespesa(): void {
     // A tela de despesas abre o modal ao receber ?nova=1.
     void this.router.navigate(['/despesas'], { queryParams: { nova: 1 } });
+  }
+
+  private recarregarResumo(): void {
+    this.resumoService.obter().subscribe({
+      next: (resumo) => this.resumo.set(resumo),
+      error: (erro: unknown) => this.erro.set(mensagemDeErro(erro)),
+    });
   }
 
   private percentual(valor: number): number {
