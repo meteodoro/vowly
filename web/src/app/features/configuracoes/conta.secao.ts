@@ -4,9 +4,7 @@ import { mensagemDeErro } from '../../core/api/erros.util';
 import { AuthService } from '../../core/auth/auth.service';
 import { PerfilService } from '../../core/perfil/perfil.service';
 
-const PALAVRA_DE_CONFIRMACAO = 'EXCLUIR';
-
-// Aba "Conta": sair e excluir a conta.
+// Aba "Conta": sair e excluir a conta (a API pede a senha para confirmar).
 @Component({
   selector: 'app-conta-secao',
   standalone: true,
@@ -16,29 +14,28 @@ export class ContaSecao {
   protected readonly auth = inject(AuthService);
   private readonly perfilService = inject(PerfilService);
 
-  protected readonly palavra = PALAVRA_DE_CONFIRMACAO;
   protected readonly confirmando = signal(false);
-  protected readonly digitado = signal('');
+  protected readonly senha = signal('');
   protected readonly excluindo = signal(false);
   protected readonly erro = signal<string | null>(null);
 
-  protected confirmacaoCorreta(): boolean {
-    return this.digitado().trim().toUpperCase() === PALAVRA_DE_CONFIRMACAO;
+  protected podeExcluir(): boolean {
+    return this.senha().length > 0;
   }
 
   protected cancelar(): void {
     this.confirmando.set(false);
-    this.digitado.set('');
+    this.senha.set('');
     this.erro.set(null);
   }
 
   protected excluir(): void {
-    if (!this.confirmacaoCorreta() || this.excluindo()) return;
+    if (!this.podeExcluir() || this.excluindo()) return;
     this.excluindo.set(true);
     this.erro.set(null);
 
     this.perfilService
-      .excluirConta()
+      .excluirConta(this.senha())
       .pipe(finalize(() => this.excluindo.set(false)))
       .subscribe({
         next: () => this.auth.sair(),

@@ -63,6 +63,22 @@ export class AuthService {
     return this.perfil() === 'Admin' ? '/admin' : '/resumo';
   }
 
+  /** Atualiza o nome da sessão (depois de editar o perfil) sem pedir novo login. */
+  atualizarNome(nome: string): void {
+    const atual = this._sessao();
+    if (!atual) return;
+
+    const nova: AuthResposta = { ...atual, nome };
+    this._sessao.set(nova);
+    try {
+      // regrava no mesmo armazenamento em que a sessão já estava (lembrar-me ou só esta aba)
+      const armazenamento = localStorage.getItem(CHAVE_SESSAO) !== null ? localStorage : sessionStorage;
+      armazenamento.setItem(CHAVE_SESSAO, JSON.stringify(nova));
+    } catch {
+      // sem armazenamento: o nome novo vale só até recarregar a página
+    }
+  }
+
   private guardar(sessao: AuthResposta, lembrar: boolean): void {
     this._sessao.set(sessao);
     this.removerSessaoSalva(); // evita ficar uma cópia antiga no outro storage

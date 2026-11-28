@@ -112,6 +112,7 @@ export class AvisosService {
   }
 
   recarregar(): void {
+    this.preferencias.garantirCarregadas();
     forkJoin({
       parcelas: this.parcelasService.listar(),
       compromissos: this.compromissosService.listar(),

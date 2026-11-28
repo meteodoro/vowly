@@ -17,6 +17,7 @@ export class AvisosSecao {
   private readonly preferencias = inject(PreferenciasService);
 
   protected readonly avisos = this.preferencias.avisos;
+  protected readonly erro = this.preferencias.erro;
 
   protected readonly opcoes: OpcaoAviso[] = [
     { chave: 'parcelas', titulo: 'Parcelas', descricao: 'Parcelas atrasadas e que vencem nos próximos 7 dias.' },

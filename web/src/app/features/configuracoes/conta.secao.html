@@ -20,10 +20,10 @@
         <button type="button" (click)="confirmando.set(true)" class="rounded-full px-6 py-3 text-[15px] text-[#A8564C] transition hover:bg-[#D98F86]/15">Excluir minha conta</button>
       </div>
     } @else {
-      <div class="animate-aparecer motion-reduce:animate-none mt-6 space-y-4">
+      <form (submit)="$event.preventDefault(); excluir()" class="animate-aparecer motion-reduce:animate-none mt-6 space-y-4" novalidate>
         <label class="block text-sm text-carvao/80">
-          Para confirmar, digite <span class="font-medium text-carvao">{{ palavra }}</span>
-          <input type="text" autocomplete="off" [value]="digitado()" (input)="digitado.set(valor($event))"
+          Para confirmar, digite a sua senha
+          <input type="password" autocomplete="current-password" [value]="senha()" (input)="senha.set(valor($event))"
                  class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20" />
         </label>
 
@@ -33,12 +33,12 @@
 
         <div class="flex flex-wrap justify-end gap-3">
           <button type="button" (click)="cancelar()" [disabled]="excluindo()" class="rounded-full border border-bege px-6 py-3 text-[15px] text-carvao transition hover:bg-areia disabled:opacity-50">Cancelar</button>
-          <button type="button" (click)="excluir()" [disabled]="!confirmacaoCorreta() || excluindo()"
+          <button type="submit" [disabled]="!podeExcluir() || excluindo()"
                   class="rounded-full bg-[#D98F86] px-6 py-3 text-[15px] font-medium text-white transition hover:opacity-90 disabled:opacity-50">
             {{ excluindo() ? 'Excluindo...' : 'Excluir definitivamente' }}
           </button>
         </div>
-      </div>
+      </form>
     }
   </section>
 </div>
