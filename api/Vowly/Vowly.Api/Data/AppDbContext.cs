@@ -20,6 +20,8 @@ public class AppDbContext : IdentityDbContext<Usuario>
     public DbSet<Tarefa> Tarefas { get; set; }
     public DbSet<Assinatura> Assinaturas { get; set; }
     public DbSet<Cobranca> Cobrancas { get; set; }
+    public DbSet<DocumentoFornecedor> DocumentosFornecedor => Set<DocumentoFornecedor>();
+
     
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -86,6 +88,21 @@ public class AppDbContext : IdentityDbContext<Usuario>
             e.Property(f => f.Nome).HasMaxLength(100);
             e.Property(f => f.Servico).HasMaxLength(60);
         });
+        
+        modelBuilder.Entity<DocumentoFornecedor>(e =>
+        {
+            e.Property(d => d.Nome).HasMaxLength(150);
+            e.Property(d => d.TipoMime).HasMaxLength(50);
+            e.Property(d => d.Tipo).HasConversion<string>().HasMaxLength(20);
+            e.Property(d => d.Conteudo).HasColumnType("bytea");
+            e.HasIndex(d => d.FornecedorId);
+            // Excluir o fornecedor (ou o casamento, ou a conta) apaga os documentos em cascata
+            e.HasOne(d => d.Fornecedor)
+                .WithMany(f => f.Documentos)
+                .HasForeignKey(d => d.FornecedorId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+        
         modelBuilder.Entity<Tarefa>(e =>
         {
             e.Property(t => t.Titulo).HasMaxLength(120);

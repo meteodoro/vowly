@@ -366,6 +366,49 @@ namespace Vowly.Api.Migrations
                     b.ToTable("Despesas");
                 });
 
+            modelBuilder.Entity("Vowly.Api.Models.DocumentoFornecedor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FornecedorId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<long>("Tamanho")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("TipoMime")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FornecedorId");
+
+                    b.ToTable("DocumentosFornecedor");
+                });
+
             modelBuilder.Entity("Vowly.Api.Models.Fornecedor", b =>
                 {
                     b.Property<int>("Id")
@@ -714,6 +757,17 @@ namespace Vowly.Api.Migrations
                     b.Navigation("Fornecedor");
                 });
 
+            modelBuilder.Entity("Vowly.Api.Models.DocumentoFornecedor", b =>
+                {
+                    b.HasOne("Vowly.Api.Models.Fornecedor", "Fornecedor")
+                        .WithMany("Documentos")
+                        .HasForeignKey("FornecedorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Fornecedor");
+                });
+
             modelBuilder.Entity("Vowly.Api.Models.Fornecedor", b =>
                 {
                     b.HasOne("Vowly.Api.Models.Casamento", "Casamento")
@@ -773,6 +827,8 @@ namespace Vowly.Api.Migrations
             modelBuilder.Entity("Vowly.Api.Models.Fornecedor", b =>
                 {
                     b.Navigation("Despesas");
+
+                    b.Navigation("Documentos");
                 });
 
             modelBuilder.Entity("Vowly.Api.Models.Usuario", b =>

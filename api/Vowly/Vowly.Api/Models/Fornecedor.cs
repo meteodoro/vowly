@@ -25,4 +25,7 @@ public class Fornecedor
     public Casamento Casamento { get; set; } = null!;
 
     public List<Despesa> Despesas { get; set; } = new();
+    
+    public List<DocumentoFornecedor> Documentos { get; set; } = new();
+
 }
