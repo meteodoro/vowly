@@ -9,7 +9,7 @@
       <div class="mt-8 text-center" role="alert">
         <h1 class="text-3xl text-carvao">Link inválido</h1>
         <p class="mt-3 text-[15px] text-carvao/80">Esse link de redefinição está incompleto. Peça um novo para continuar.</p>
-        <a routerLink="/esqueci-senha" class="mt-6 inline-block rounded-full bg-dourado px-8 py-3.5 text-[16px] font-medium text-white transition hover:opacity-90">Pedir novo link</a>
+        <a routerLink="/esqueci-senha" class="mt-6 inline-block rounded-full bg-[#A98255] px-8 py-3.5 text-[16px] font-medium text-white transition hover:bg-[#8D704F]">Pedir novo link</a>
       </div>
     } @else if (concluido()) {
       <div class="animate-aparecer motion-reduce:animate-none mt-8 text-center" role="status">
@@ -18,7 +18,7 @@
         </span>
         <h1 class="mt-5 text-3xl text-carvao">Senha alterada</h1>
         <p class="mt-3 text-[15px] text-carvao/80">Pronto! Agora é só entrar com a nova senha.</p>
-        <a routerLink="/entrar" class="mt-6 inline-block rounded-full bg-dourado px-8 py-3.5 text-[16px] font-medium text-white transition hover:opacity-90">Entrar</a>
+        <a routerLink="/entrar" class="mt-6 inline-block rounded-full bg-[#A98255] px-8 py-3.5 text-[16px] font-medium text-white transition hover:bg-[#8D704F]">Entrar</a>
       </div>
     } @else {
       <div class="mt-8">
@@ -52,7 +52,7 @@
         }
 
         <button type="submit" [disabled]="enviando()"
-                class="flex w-full items-center justify-center rounded-full bg-dourado py-4 text-[17px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
+                class="flex w-full items-center justify-center rounded-full bg-[#A98255] py-4 text-[17px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:bg-[#8D704F] focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
           {{ enviando() ? 'Salvando...' : 'Salvar nova senha' }}
         </button>
       </form>

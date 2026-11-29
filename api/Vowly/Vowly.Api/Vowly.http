@@ -254,3 +254,5 @@ Content-Type: application/json
 ### Relatório da empresa
 GET http://localhost:5266/api/admin/relatorio?meses=3
 Authorization: Bearer {{tokenAdmin}}
+
+

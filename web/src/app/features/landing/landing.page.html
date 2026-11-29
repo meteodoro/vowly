@@ -1,86 +1,182 @@
-﻿<div class="relative isolate min-h-screen overflow-x-clip bg-linear-to-br from-creme via-areia/40 to-creme">
+﻿
+<div class="min-h-screen overflow-x-clip bg-[#FAF8F5] text-[#49433E]">
 
-  <!-- ========== CABEÇALHO ========== -->
-  <header class="sticky top-0 z-30 border-b border-bege/30 bg-creme/80 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+  <!-- CABEÇALHO -->
+  <header class="sticky top-0 z-40 border-b border-[#EDE3D8]/70 bg-[#FAF8F5]/90 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
       <a routerLink="/" aria-label="Vowly Planner, início" class="shrink-0">
         <img src="logo.png" alt="Vowly Planner" class="h-11 w-auto" />
       </a>
 
-      <nav class="hidden items-center gap-8 text-[15px] text-carvao lg:flex" aria-label="Seções da página">
+      <nav class="hidden items-center gap-9 text-sm text-[#71665C] lg:flex" aria-label="Navegação principal">
         @for (item of menu; track item.id) {
-          <button type="button" (click)="rolarPara(item.id)" class="transition hover:text-dourado focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+          <button
+            type="button"
+            (click)="rolarPara(item.id)"
+            class="transition-colors duration-300 hover:text-[#A98255]">
             {{ item.rotulo }}
           </button>
         }
       </nav>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Celular (abaixo de 640px): botão único, vai para a tela de entrar -->
-        <a routerLink="/entrar" class="shrink-0 whitespace-nowrap rounded-full bg-dourado px-4 py-2 text-[13px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 sm:hidden">
-          Entrar ou cadastrar
-        </a>
-
-        <!-- A partir de 640px: os dois botões de sempre -->
-        <a routerLink="/entrar" class="hidden rounded-full border border-dourado px-5 py-2.5 text-[15px] font-medium text-dourado transition hover:bg-dourado/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 sm:inline-block">
+        <a
+          routerLink="/entrar"
+          class="hidden rounded-full px-5 py-2.5 text-sm text-[#71665C] transition hover:text-[#A98255] sm:inline-flex">
           Entrar
         </a>
-        <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="hidden rounded-full bg-dourado px-5 py-2.5 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 sm:inline-block">
-          Cadastrar
+
+        <a
+          routerLink="/entrar"
+          [queryParams]="{ aba: 'cadastrar' }"
+          class="rounded-full bg-[#A98255] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#8D704F] sm:px-6">
+          Começar agora
         </a>
       </div>
     </div>
   </header>
 
-  <!-- ========== HERO ========== -->
-  <section class="relative isolate">
-    <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_40%,transparent)]" aria-hidden="true">
-      <img src="cabecalho.png" alt="" class="absolute right-0 top-0 h-full w-full object-cover object-center opacity-70 [mask-image:linear-gradient(to_left,black_55%,transparent_95%)] lg:w-4/5" />
-    </div>
-
-    <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
-      <div>
-        <h1 class="font-titulo text-4xl leading-tight text-carvao sm:text-5xl lg:text-6xl">
-          Planeje o casamento dos seus sonhos com
-          <em class="italic">organização e leveza</em>
-        </h1>
-        <p class="mt-6 max-w-xl text-lg text-carvao/80">
-          Controle seus gastos, acompanhe parcelas e vencimentos e organize a agenda de compromissos, tudo em um só lugar.
-        </p>
-
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="flex items-center gap-2 rounded-full bg-dourado px-7 py-3.5 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
-            Começar agora
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <button type="button" (click)="rolarPara('funcionalidades')" class="rounded-full border border-dourado px-7 py-3.5 text-[15px] font-medium text-dourado transition hover:bg-dourado/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
-            Conheça o app
-          </button>
-        </div>
+  <!-- HERO -->
+  <main>
+    <section class="relative isolate overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div class="absolute -right-20 -top-10 h-[650px] w-[850px] rounded-full bg-[#EDE3D8]/50 blur-[100px]"></div>
+        <img
+          src="cabecalho.png"
+          alt=""
+          class="absolute right-0 top-0 h-[580px] w-full object-cover object-right opacity-55 [mask-image:linear-gradient(to_left,black_15%,transparent_100%)] lg:w-[75%] lg:opacity-70"
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[#FAF8F5]/20 to-[#FAF8F5]"></div>
       </div>
 
-      <!-- Prévia do painel (ilustração com dados fictícios) -->
-      <div class="relative" aria-hidden="true">
-        <div class="rounded-[28px] border border-bege/40 bg-white/50 p-4 shadow-[0_30px_70px_-30px_rgba(120,90,50,0.45)] backdrop-blur sm:p-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="font-titulo text-xl text-carvao sm:text-2xl">Olá, Maria Eduarda!</p>
-              <p class="mt-0.5 flex items-center gap-1.5 text-xs text-carvao/70 sm:text-sm">
-                Tudo organizado para o grande dia
-                <svg class="h-3.5 w-3.5 text-greige" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>
-              </p>
-            </div>
-            <span class="rounded-full bg-dourado px-3 py-1.5 text-[11px] font-medium text-white sm:text-xs">+ Nova despesa</span>
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-20 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16 lg:pb-28 lg:pt-28">
+
+        <div class="relative z-10 max-w-xl">
+          <div class="mb-7 flex items-center gap-3">
+            <span class="h-px w-10 bg-[#B68B64]"></span>
+            <span class="text-[11px] font-medium uppercase tracking-[0.24em] text-[#A98255]">
+              Seu grande dia começa aqui
+            </span>
           </div>
 
-          <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+          <h1 class="font-titulo text-[46px] leading-[1.13] tracking-[-0.035em] text-[#49433E] sm:text-6xl lg:text-[68px]">
+            O início de uma história merece um planejamento
+            <em class="font-normal text-[#A98255]"> especial.</em>
+          </h1>
+
+          <p class="mt-7 max-w-lg text-base leading-8 text-[#71665C] sm:text-lg">
+            Cada detalhe do casamento, organizado em um só lugar.
+            Cuide do orçamento, acompanhe os pagamentos e aproveite
+            cada etapa do caminho com mais leveza.
+          </p>
+
+          <div class="mt-9 flex flex-wrap items-center gap-4">
+            <a
+              routerLink="/entrar"
+              [queryParams]="{ aba: 'cadastrar' }"
+              class="inline-flex items-center gap-3 rounded-full bg-[#A98255] px-7 py-4 text-sm font-medium text-white shadow-[0_12px_30px_-12px_rgba(169,130,85,0.65)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#8D704F]">
+              Começar gratuitamente
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </a>
+
+            <button
+              type="button"
+              (click)="rolarPara('funcionalidades')"
+              class="px-3 py-3 text-sm text-[#71665C] transition hover:text-[#A98255]">
+              Conheça o Vowly
+              <span class="ml-1">↓</span>
+            </button>
+          </div>
+
+          <div class="mt-12 flex items-center gap-4 border-t border-[#D9C5B0]/50 pt-6">
+            <div class="flex -space-x-2">
+              <span class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FAF8F5] bg-[#EDE3D8] text-xs text-[#71665C]">♡</span>
+              <span class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FAF8F5] bg-[#D9C5B0] text-xs text-white">✧</span>
+              <span class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FAF8F5] bg-[#AFA197] text-xs text-white">V</span>
+            </div>
+            <p class="text-xs leading-relaxed text-[#8C8178]">
+              Mais organização para aproveitar<br />
+              cada momento até o grande dia.
+            </p>
+          </div>
+        </div>
+
+        <!-- FOTOGRAFIA EDITORIAL -->
+        <div class="relative mx-auto w-full max-w-[590px]">
+          <div class="relative aspect-[5/5.2] overflow-hidden rounded-t-[48%] rounded-b-[8px] border border-white/70 shadow-[0_25px_70px_-35px_rgba(100,75,50,0.35)]">
+            <img
+              src="card-landing-2.png"
+              alt="Detalhes delicados de um casamento"
+              class="h-full w-full object-cover object-center"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#514236]/20 via-transparent to-transparent"></div>
+          </div>
+
+          <div class="absolute -bottom-6 -left-5 max-w-[230px] rounded-2xl border border-white/70 bg-[#FAF8F5]/95 p-5 shadow-[0_15px_40px_-20px_rgba(80,60,40,0.3)] backdrop-blur sm:-left-12">
+            <span class="font-titulo text-3xl text-[#A98255]">Um só lugar.</span>
+            <p class="mt-1 text-xs leading-relaxed text-[#71665C]">
+              Tudo o que importa para organizar o seu casamento.
+            </p>
+          </div>
+
+          <div class="absolute -right-3 top-10 hidden rounded-full border border-white/70 bg-[#FAF8F5]/90 px-5 py-3 shadow-lg sm:block">
+            <span class="font-titulo text-sm italic text-[#8D7967]">Com carinho, em cada detalhe.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRASE DE POSICIONAMENTO -->
+    <section class="border-y border-[#EDE3D8] bg-[#F4EEE7]">
+      <div class="mx-auto max-w-5xl px-5 py-12 text-center sm:py-16">
+        <span class="text-[10px] uppercase tracking-[0.28em] text-[#A98255]">
+          Mais do que organizar
+        </span>
+        <p class="mx-auto mt-5 max-w-3xl font-titulo text-2xl leading-relaxed text-[#62564C] sm:text-3xl">
+          O planejamento também faz parte da história.
+          <em class="text-[#A98255]"> Viva cada etapa com tranquilidade.</em>
+        </p>
+      </div>
+    </section>
+
+    <!-- PRÉVIA DO PRODUTO -->
+    <section id="produto" class="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
+      <div class="mx-auto max-w-7xl">
+        <div class="mx-auto mb-12 max-w-2xl text-center">
+          <span class="text-[10px] font-medium uppercase tracking-[0.25em] text-[#A98255]">
+            Conheça sua nova organização
+          </span>
+          <h2 class="mt-4 font-titulo text-3xl leading-tight text-[#49433E] sm:text-5xl">
+            Seu casamento, visto de uma nova perspectiva.
+          </h2>
+          <p class="mt-5 text-sm leading-7 text-[#71665C] sm:text-base">
+            Tenha uma visão completa do planejamento, acompanhe
+            o orçamento e saiba exatamente o que precisa da sua atenção.
+          </p>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="relative rounded-[24px] border border-[#E6DACE] bg-white/75 p-3 shadow-[0_35px_90px_-45px_rgba(100,75,50,0.35)] sm:rounded-[30px] sm:p-6 lg:p-8">
+          <div class="mb-5 flex items-center justify-between border-b border-[#EDE3D8] pb-4">
+            <div>
+              <p class="font-titulo text-xl text-[#49433E] sm:text-2xl">Olá, Ana e Lucas!</p>
+              <p class="mt-1 text-xs text-[#8C8178] sm:text-sm">Tudo organizado para o grande dia ♡</p>
+            </div>
+            <span class="rounded-full bg-[#A98255] px-3 py-2 text-[10px] font-medium text-white sm:px-5 sm:text-xs">
+              + Nova despesa
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
             @for (cartao of cartoesPrevia; track cartao.rotulo) {
-              <div class="rounded-xl border border-bege/40 bg-white/70 p-3">
-                <p class="text-[11px] text-carvao/70">{{ cartao.rotulo }}</p>
-                <p class="mt-1 text-[13px] font-semibold text-carvao sm:text-sm">{{ cartao.valor }}</p>
+              <div class="rounded-xl border border-[#EDE3D8] bg-[#FCFAF8] p-3 sm:p-5">
+                <p class="text-[10px] text-[#8C8178] sm:text-xs">{{ cartao.rotulo }}</p>
+                <p class="mt-2 text-sm font-semibold text-[#49433E] sm:text-xl">{{ cartao.valor }}</p>
                 @if (cartao.pct !== undefined) {
-                  <p class="mt-1 text-[10px] text-carvao/60">{{ cartao.pct }}%</p>
-                  <div class="mt-0.5 h-1 overflow-hidden rounded-full bg-bege/40">
+                  <p class="mt-2 text-[10px] text-[#8C8178]">{{ cartao.pct }}%</p>
+                  <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-[#EDE3D8]">
                     <div class="h-full rounded-full" [style.width.%]="cartao.pct" [style.background]="cartao.cor"></div>
                   </div>
                 }
@@ -88,229 +184,393 @@
             }
           </div>
 
-          <div class="mt-3 grid gap-3 sm:grid-cols-[1.1fr_1fr]">
-            <div class="rounded-xl border border-bege/40 bg-white/70 p-4">
-              <p class="font-titulo text-base text-carvao">Seu casamento em um só lugar</p>
-              <div class="mt-3 flex items-center gap-4">
-                <div class="relative h-24 w-24 shrink-0">
+          <div class="mt-4 grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
+            <div class="rounded-xl border border-[#EDE3D8] bg-[#FCFAF8] p-4 sm:p-6">
+              <h3 class="font-titulo text-lg text-[#49433E] sm:text-xl">Seu casamento em um só lugar</h3>
+
+              <div class="mt-5 flex items-center gap-4 sm:gap-8">
+                <div class="relative h-24 w-24 shrink-0 sm:h-36 sm:w-36">
                   <svg viewBox="0 0 100 100" class="h-full w-full -rotate-90">
-                    <circle cx="50" cy="50" r="42" fill="none" stroke="#EDE6DD" stroke-width="9" />
-                    <circle cx="50" cy="50" r="42" fill="none" stroke="#8F9A7E" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="95 5" />
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="#EDE6DD" stroke-width="9"/>
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="#929B83" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="95 5"/>
                   </svg>
-                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span class="font-titulo text-xl text-carvao">95%</span>
-                    <span class="px-3 text-[8px] leading-tight text-carvao/70">do orçamento comprometido</span>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span class="font-titulo text-2xl text-[#49433E] sm:text-3xl">95%</span>
+                    <span class="text-[8px] text-[#8C8178]">comprometido</span>
                   </div>
                 </div>
-                <ul class="flex-1 space-y-1.5 text-[11px] text-carvao">
-                  <li class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#8F9A7E]"></span>Pago</span><span>R$ 38.470,00</span></li>
-                  <li class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#E6C579]"></span>Em pagamento</span><span>R$ 7.200,00</span></li>
-                  <li class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#D98F86]"></span>A pagar</span><span>R$ 18.730,00</span></li>
+
+                <ul class="flex-1 space-y-3 text-[10px] text-[#71665C] sm:text-sm">
+                  <li class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-[#929B83]"></span>Pago</span>
+                    <span class="font-medium text-[#49433E]">R$ 38.470,00</span>
+                  </li>
+                  <li class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-[#D9B77B]"></span>Em pagamento</span>
+                    <span class="font-medium text-[#49433E]">R$ 7.200,00</span>
+                  </li>
+                  <li class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-[#D58F80]"></span>A pagar</span>
+                    <span class="font-medium text-[#49433E]">R$ 18.730,00</span>
+                  </li>
                 </ul>
+              </div>
+
+              <div class="mt-5 rounded-xl bg-[#F2E9DF] p-3 text-[10px] leading-relaxed text-[#71665C] sm:text-xs">
+                <span class="font-medium text-[#8D704F]">Atenção ao orçamento:</span>
+                você já comprometeu 95% do valor planejado.
               </div>
             </div>
 
-            <div class="rounded-xl border border-bege/40 bg-white/70 p-4">
-              <p class="font-titulo text-base text-carvao">Próximas parcelas</p>
-              <ul class="mt-3 space-y-3">
+            <div class="rounded-xl border border-[#EDE3D8] bg-[#FCFAF8] p-4 sm:p-6">
+              <div class="flex items-center justify-between">
+                <h3 class="font-titulo text-lg text-[#49433E] sm:text-xl">Próximas parcelas</h3>
+                <span class="text-[10px] text-[#A98255]">Ver todas →</span>
+              </div>
+
+              <ul class="mt-5 space-y-5">
                 @for (parcela of parcelasPrevia; track parcela.descricao) {
                   <li class="flex items-start justify-between gap-2">
-                    <div class="flex items-start gap-2">
-                      <span class="mt-1 h-2 w-2 shrink-0 rounded-full" [style.background]="parcela.cor"></span>
+                    <div class="flex items-start gap-3">
+                      <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" [style.background]="parcela.cor"></span>
                       <div>
-                        <p class="text-[11px] text-carvao">{{ parcela.descricao }}</p>
-                        <p class="text-[10px] text-carvao/60">{{ parcela.vencimento }}</p>
+                        <p class="text-xs font-medium text-[#49433E] sm:text-sm">{{ parcela.descricao }}</p>
+                        <p class="mt-1 text-[10px] text-[#8C8178] sm:text-xs">{{ parcela.vencimento }}</p>
                       </div>
                     </div>
-                    <span class="text-[11px] font-medium text-carvao">{{ parcela.valor }}</span>
+                    <span class="text-xs font-medium text-[#49433E] sm:text-sm">{{ parcela.valor }}</span>
                   </li>
                 }
               </ul>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- ========== FAIXA DE DIFERENCIAIS ========== -->
-  <section id="funcionalidades" class="mx-auto max-w-7xl scroll-mt-24 px-5 sm:px-8" aria-label="Funcionalidades">
-    <div class="cartao grid gap-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-0 lg:divide-x lg:divide-bege/50">
-      @for (item of diferenciais; track item.titulo) {
-        <article class="flex items-start gap-3 lg:px-5 lg:first:pl-0 lg:last:pr-0">
-          <svg class="mt-0.5 h-8 w-8 shrink-0 text-carvao" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true">
-            @for (d of item.caminhos; track d) {
-              <path [attr.d]="d" />
-            }
-          </svg>
-          <div>
-            <h2 class="font-texto text-[15px] font-medium text-carvao">{{ item.titulo }}</h2>
-            <p class="mt-1 text-sm text-carvao/70">{{ item.texto }}</p>
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EDE3D8] pt-4">
+            <span class="text-[10px] text-[#8C8178] sm:text-xs">Uma demonstração ilustrativa do Vowly Planner.</span>
+            <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="text-xs font-medium text-[#A98255] hover:underline">
+              Quero organizar meu casamento →
+            </a>
           </div>
-        </article>
-      }
-    </div>
-  </section>
-
-  <!-- ========== TUDO O QUE VOCÊ PRECISA ========== -->
-  <section id="sobre" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-8">
-    <h2 class="font-titulo text-3xl text-carvao sm:text-4xl">
-      Tudo o que você precisa<br />
-      para um planejamento <em class="italic">perfeito</em>
-    </h2>
-    <p class="mt-3 text-carvao/80">Transforme cada detalhe em uma experiência inesquecível.</p>
-    <div class="mt-3 h-px w-24 bg-dourado/60"></div>
-
-    <div class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      <article class="cartao flex flex-col justify-end">
-        <svg class="h-7 w-7 text-carvao" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-10A2.5 2.5 0 0 1 6 5z"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-        <h3 class="mt-4 text-xl text-carvao">Organização completa</h3>
-        <p class="mt-2 text-sm text-carvao/70">Centralize todas as informações do seu casamento em um só lugar.</p>
-      </article>
-
-      <div class="min-h-64 overflow-hidden rounded-2xl bg-areia">
-        <img src="card-landing-1.png" alt="" class="h-full w-full object-cover object-center opacity-90" />
-      </div>
-
-      <article class="cartao flex flex-col justify-end">
-        <svg class="h-7 w-7 text-carvao" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>
-        <h3 class="mt-4 text-xl text-carvao">Decisões mais fáceis</h3>
-        <p class="mt-2 text-sm text-carvao/70">Veja quanto já está comprometido e planeje com segurança.</p>
-      </article>
-
-      <div class="min-h-64 overflow-hidden rounded-2xl bg-areia">
-        <img src="card-landing-2.png" alt="" class="h-full w-full object-cover object-center opacity-90" />
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== DEPOIMENTOS ========== -->
-  <section id="depoimentos" class="mx-auto max-w-7xl scroll-mt-24 px-5 pb-20 sm:px-8" aria-labelledby="depoimentos-titulo">
-    <h2 id="depoimentos-titulo" class="font-titulo text-3xl text-carvao sm:text-4xl">
-      Na voz de quem <em class="italic">planeja</em>
-    </h2>
-    <p class="mt-3 text-carvao/80">Relatos de casais que organizam o casamento com o Vowly.</p>
-    <div class="mt-3 h-px w-24 bg-dourado/60"></div>
-
-    <div class="mt-10 grid items-start gap-5 md:grid-cols-2">
-      <figure class="cartao flex flex-col p-8!">
-        <span class="font-titulo text-6xl leading-none text-dourado" aria-hidden="true">“</span>
-        <blockquote class="mt-2 text-[15px] leading-relaxed text-carvao/85">
-          Aplicativo muito <mark class="bg-transparent font-medium text-[#8A6A1E]">prático</mark> e
-          <mark class="bg-transparent font-medium text-[#8A6A1E]">completo</mark>! Ajuda bastante a
-          <mark class="bg-transparent font-medium text-[#8A6A1E]">organizar</mark> todos os detalhes do casamento,
-          desde o controle dos gastos até as tarefas e os compromissos. Ter tudo reunido
-          <mark class="bg-transparent font-medium text-[#8A6A1E]">em um só lugar</mark> facilita muito o planejamento.
-          Com certeza, é uma ferramenta que agrega muito e será de grande ajuda para muitos casais! Já indicamos para vários amigos!
-        </blockquote>
-        <figcaption class="mt-6 flex items-center gap-3 border-t border-bege/40 pt-5">
-          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-areia text-sm font-medium text-carvao" aria-hidden="true">TS</span>
-          <span>
-            <span class="block text-[15px] font-medium text-carvao">Talita S.</span>
-            <span class="block text-sm text-carvao/70">Indicou o Vowly para vários amigos</span>
-          </span>
-        </figcaption>
-      </figure>
-
-      <figure class="cartao flex flex-col p-8!">
-        <span class="font-titulo text-6xl leading-none text-dourado" aria-hidden="true">“</span>
-        <blockquote class="mt-2 text-[15px] leading-relaxed text-carvao/85">
-          No início do planejamento do nosso casamento, começamos usando uma planilha. Com o tempo, porém, controlar
-          orçamentos, comparar fornecedores, acompanhar contas a pagar […] se tornou inviável. Conhecemos o Vowly e, após a
-          contratação, <mark class="bg-transparent font-medium text-[#8A6A1E]">a diferença foi imediata</mark>. Além de centralizar
-          tudo com <mark class="bg-transparent font-medium text-[#8A6A1E]">praticidade</mark>, a plataforma nos deu
-          <mark class="bg-transparent font-medium text-[#8A6A1E]">clareza</mark> sobre os próximos passos e nos permitiu voltar a
-          curtir o processo até o grande dia com muito mais <mark class="bg-transparent font-medium text-[#8A6A1E]">tranquilidade</mark>.
-        </blockquote>
-        <figcaption class="mt-6 flex items-center gap-3 border-t border-bege/40 pt-5">
-          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-areia text-sm font-medium text-carvao" aria-hidden="true">SH</span>
-          <span>
-            <span class="block text-[15px] font-medium text-carvao">Sara H. S.</span>
-            <span class="block text-sm text-carvao/70">Saiu da planilha para o Vowly</span>
-          </span>
-        </figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- ========== PLANOS ========== -->
-  <section id="planos" class="mx-auto max-w-5xl scroll-mt-24 px-5 pb-20 sm:px-8">
-    <div class="text-center">
-      <h2 class="font-titulo text-3xl text-carvao sm:text-4xl">Comece de graça, cresça quando precisar</h2>
-      <p class="mt-3 text-carvao/80">Dois planos simples, sem surpresas.</p>
-    </div>
-
-    <div class="mt-10 grid gap-5 md:grid-cols-2">
-      <article class="cartao flex flex-col p-8!">
-        <h3 class="font-titulo text-2xl text-carvao">Gratuito</h3>
-        <p class="mt-2 text-3xl font-semibold text-carvao">R$ 0<span class="text-base font-normal text-carvao/60"> /mês</span></p>
-        <ul class="mt-6 space-y-2.5 text-sm text-carvao">
-          @for (beneficio of beneficiosGratuito; track beneficio) {
-            <li class="flex items-center gap-2.5">
-              <svg class="h-4 w-4 shrink-0 text-[#8F9A7E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
-              {{ beneficio }}
-            </li>
-          }
-        </ul>
-        <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="mt-8 rounded-full border border-dourado px-6 py-3 text-center text-sm font-medium text-dourado transition hover:bg-dourado/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
-          Criar conta grátis
-        </a>
-      </article>
-
-      <article class="relative flex flex-col overflow-hidden rounded-3xl bg-linear-to-br from-[#C9A05A] via-dourado to-[#9C7330] p-8 text-white shadow-[0_20px_50px_-20px_rgba(187,139,68,0.8)]">
-        <div class="flex items-center gap-2">
-          <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 8 4.5 4 4-6 4 6 4.5-4-1.5 10h-14z"/></svg>
-          <h3 class="font-titulo text-2xl">Premium</h3>
         </div>
-        <p class="mt-2 text-3xl font-semibold">{{ precoPremium }}<span class="text-base font-normal text-white/80"> /mês</span></p>
-        <ul class="mt-6 space-y-2.5 text-sm">
-          @for (beneficio of beneficiosPremium; track beneficio) {
-            <li class="flex items-center gap-2.5">
-              <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
-              {{ beneficio }}
-            </li>
+      </div>
+    </section>
+
+    <!-- FUNCIONALIDADES -->
+    <section id="funcionalidades" class="scroll-mt-24 bg-[#F4EEE7] px-5 py-20 sm:px-8 lg:py-28">
+      <div class="mx-auto max-w-7xl">
+        <div class="max-w-2xl">
+          <span class="text-[10px] font-medium uppercase tracking-[0.25em] text-[#A98255]">
+            Tudo em harmonia
+          </span>
+          <h2 class="mt-4 font-titulo text-3xl leading-tight text-[#49433E] sm:text-5xl">
+            Cada detalhe no seu lugar.
+          </h2>
+          <p class="mt-5 max-w-xl text-sm leading-7 text-[#71665C] sm:text-base">
+            Do primeiro orçamento aos últimos preparativos,
+            o Vowly acompanha você em todas as etapas.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-5 md:grid-cols-2">
+          <article class="group overflow-hidden rounded-2xl border border-[#E7DCD0] bg-[#FAF8F5]">
+            <div class="aspect-[16/9] overflow-hidden">
+              <img src="card-landing-3.png" alt="Inspiração para a cerimônia de casamento" class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"/>
+            </div>
+            <div class="p-7 sm:p-9">
+              <span class="text-[10px] uppercase tracking-[0.2em] text-[#A98255]">01 · Planejamento</span>
+              <h3 class="mt-3 font-titulo text-2xl text-[#49433E]">Organização completa</h3>
+              <p class="mt-3 max-w-md text-sm leading-7 text-[#71665C]">
+                Reúna as informações do casamento, organize suas tarefas
+                e tenha clareza sobre tudo o que ainda precisa ser feito.
+              </p>
+            </div>
+          </article>
+
+          <article class="group overflow-hidden rounded-2xl border border-[#E7DCD0] bg-[#FAF8F5]">
+            <div class="aspect-[16/9] overflow-hidden">
+              <img src="card-landing-4.png" alt="Detalhes delicados de um casamento" class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"/>
+            </div>
+            <div class="p-7 sm:p-9">
+              <span class="text-[10px] uppercase tracking-[0.2em] text-[#A98255]">02 · Controle financeiro</span>
+              <h3 class="mt-3 font-titulo text-2xl text-[#49433E]">Decisões com mais segurança</h3>
+              <p class="mt-3 max-w-md text-sm leading-7 text-[#71665C]">
+                Acompanhe o orçamento, visualize o que já foi pago
+                e saiba quanto ainda falta para quitar cada despesa.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          @for (item of diferenciais; track item.titulo) {
+            <article class="rounded-xl border border-[#E7DCD0] bg-[#FAF8F5] p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#EDE3D8]">
+                <svg class="h-5 w-5 text-[#8D704F]" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true">
+                  @for (d of item.caminhos; track d) {
+                    <path [attr.d]="d"/>
+                  }
+                </svg>
+              </div>
+              <h3 class="mt-4 text-sm font-medium text-[#49433E]">{{ item.titulo }}</h3>
+              <p class="mt-2 text-xs leading-6 text-[#8C8178]">{{ item.texto }}</p>
+            </article>
           }
-        </ul>
-        <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="mt-auto rounded-full bg-white px-6 py-3 text-center text-sm font-medium text-[#8A6A1E] transition hover:bg-creme focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
-          Começar e assinar depois
+        </div>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section id="sobre" class="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
+      <div class="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
+        <div class="relative">
+          <div class="overflow-hidden rounded-[28px]">
+            <img src="card-landing-1.png" alt="Detalhes de uma cerimônia elegante" class="aspect-[5/4] w-full object-cover"/>
+          </div>
+          <div class="absolute -bottom-6 -right-3 rounded-2xl border border-[#EDE3D8] bg-[#F4EEE7] px-6 py-5 shadow-lg sm:-right-7">
+            <p class="font-titulo text-2xl italic text-[#A98255]">Com leveza.</p>
+            <p class="mt-1 text-xs text-[#71665C]">Do começo ao grande dia.</p>
+          </div>
+        </div>
+
+        <div class="lg:pl-8">
+          <span class="text-[10px] font-medium uppercase tracking-[0.25em] text-[#A98255]">
+            Simples assim
+          </span>
+          <h2 class="mt-4 font-titulo text-3xl leading-tight text-[#49433E] sm:text-5xl">
+            Menos preocupação. Mais momentos para aproveitar.
+          </h2>
+          <p class="mt-5 text-sm leading-7 text-[#71665C] sm:text-base">
+            Planejar um casamento envolve muitas decisões.
+            O Vowly foi pensado para simplificar essa jornada,
+            oferecendo uma visão clara de cada etapa.
+          </p>
+
+          <div class="mt-9 space-y-7">
+            <div class="flex gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EDE3D8] font-titulo text-lg text-[#8D704F]">1</span>
+              <div>
+                <h3 class="font-medium text-[#49433E]">Crie sua conta</h3>
+                <p class="mt-1 text-sm leading-6 text-[#8C8178]">Comece gratuitamente e cadastre as informações do seu casamento.</p>
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EDE3D8] font-titulo text-lg text-[#8D704F]">2</span>
+              <div>
+                <h3 class="font-medium text-[#49433E]">Organize os detalhes</h3>
+                <p class="mt-1 text-sm leading-6 text-[#8C8178]">Adicione despesas, parcelas, compromissos e fornecedores.</p>
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EDE3D8] font-titulo text-lg text-[#8D704F]">3</span>
+              <div>
+                <h3 class="font-medium text-[#49433E]">Acompanhe tudo</h3>
+                <p class="mt-1 text-sm leading-6 text-[#8C8178]">Visualize seu progresso e aproveite o planejamento com mais tranquilidade.</p>
+              </div>
+            </div>
+          </div>
+
+          <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="mt-9 inline-flex items-center gap-3 rounded-full bg-[#A98255] px-7 py-3.5 text-sm font-medium text-white transition hover:bg-[#8D704F]">
+            Começar meu planejamento →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEPOIMENTOS -->
+    <section id="depoimentos" class="scroll-mt-24 bg-[#F4EEE7] px-5 py-20 sm:px-8 lg:py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="text-center">
+          <span class="text-[10px] font-medium uppercase tracking-[0.25em] text-[#A98255]">Experiências reais</span>
+          <h2 class="mt-4 font-titulo text-3xl text-[#49433E] sm:text-5xl">
+            Na voz de quem planeja.
+          </h2>
+          <p class="mt-4 text-sm text-[#71665C]">
+            Mais tranquilidade para aproveitar cada etapa.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-5 md:grid-cols-2">
+          <figure class="rounded-2xl border border-[#E7DCD0] bg-[#FAF8F5] p-7 sm:p-9">
+            <span class="font-titulo text-6xl leading-none text-[#B68B64]">“</span>
+            <blockquote class="mt-3 text-sm leading-8 text-[#62564C]">
+              Aplicativo muito <strong class="font-medium text-[#8A6A45]">prático e completo</strong>!
+              Ajuda bastante a organizar todos os detalhes do casamento,
+              desde o controle dos gastos até as tarefas e os compromissos.
+              Ter tudo reunido em um só lugar facilita muito o planejamento.
+              Com certeza, é uma ferramenta que agrega muito e será de grande
+              ajuda para muitos casais! Já indicamos para vários amigos!
+            </blockquote>
+            <figcaption class="mt-7 flex items-center gap-3 border-t border-[#EDE3D8] pt-5">
+              <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#EDE3D8] font-titulo text-lg text-[#71665C]">TS</span>
+              <span>
+                <span class="block text-sm font-medium text-[#49433E]">Talita S.</span>
+                <span class="mt-1 block text-xs text-[#8C8178]">Usuária do Vowly</span>
+              </span>
+            </figcaption>
+          </figure>
+
+          <figure class="rounded-2xl border border-[#E7DCD0] bg-[#FAF8F5] p-7 sm:p-9">
+            <span class="font-titulo text-6xl leading-none text-[#B68B64]">“</span>
+            <blockquote class="mt-3 text-sm leading-8 text-[#62564C]">
+              No início do planejamento do nosso casamento, começamos usando
+              uma planilha. Com o tempo, porém, controlar orçamentos, comparar
+              fornecedores e acompanhar contas a pagar se tornou inviável.
+              Conhecemos o Vowly e, após a contratação,
+              <strong class="font-medium text-[#8A6A45]">a diferença foi imediata</strong>.
+              A plataforma nos deu clareza sobre os próximos passos e nos
+              permitiu aproveitar o processo com muito mais tranquilidade.
+            </blockquote>
+            <figcaption class="mt-7 flex items-center gap-3 border-t border-[#EDE3D8] pt-5">
+              <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#EDE3D8] font-titulo text-lg text-[#71665C]">SH</span>
+              <span>
+                <span class="block text-sm font-medium text-[#49433E]">Sara H. S.</span>
+                <span class="mt-1 block text-xs text-[#8C8178]">Usuária do Vowly</span>
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANOS -->
+    <section id="planos" class="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
+      <div class="mx-auto max-w-5xl">
+        <div class="text-center">
+          <span class="text-[10px] font-medium uppercase tracking-[0.25em] text-[#A98255]">Escolha seu caminho</span>
+          <h2 class="mt-4 font-titulo text-3xl text-[#49433E] sm:text-5xl">
+            Um planejamento do seu jeito.
+          </h2>
+          <p class="mt-4 text-sm text-[#71665C]">
+            Comece gratuitamente e evolua quando precisar.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-5 md:grid-cols-2">
+          <article class="flex flex-col rounded-2xl border border-[#E5D9CC] bg-[#FCFAF8] p-7 sm:p-9">
+            <span class="text-[10px] uppercase tracking-[0.2em] text-[#A98255]">Para começar</span>
+            <h3 class="mt-3 font-titulo text-3xl text-[#49433E]">Gratuito</h3>
+            <p class="mt-3 text-4xl text-[#49433E]">
+              R$ 0<span class="text-sm text-[#8C8178]"> / mês</span>
+            </p>
+            <p class="mt-3 text-sm leading-6 text-[#8C8178]">O essencial para dar os primeiros passos na organização.</p>
+
+            <ul class="mt-8 flex-1 space-y-4">
+              @for (beneficio of beneficiosGratuito; track beneficio) {
+                <li class="flex items-center gap-3 text-sm text-[#62564C]">
+                  <svg class="h-4 w-4 shrink-0 text-[#929B83]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="m5 12.5 4.5 4.5L19 7.5"/>
+                  </svg>
+                  {{ beneficio }}
+                </li>
+              }
+            </ul>
+
+            <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="mt-9 rounded-full border border-[#A98255] px-6 py-3.5 text-center text-sm font-medium text-[#8D704F] transition hover:bg-[#F2E9DF]">
+              Criar conta grátis
+            </a>
+          </article>
+
+          <article class="relative flex flex-col overflow-hidden rounded-3xl bg-[#A98255] p-8 text-white shadow-[0_20px_50px_-20px_rgba(187,139,68,0.45)]">
+            <div class="absolute -right-10 -top-10 h-48 w-48 rounded-full border border-white/10"></div>
+            <div class="absolute -right-4 -top-4 h-32 w-32 rounded-full border border-white/10"></div>
+
+            <div class="relative">
+              <span class="text-[10px] uppercase tracking-[0.2em] text-white/90">Experiência completa</span>
+              <div class="mt-3 flex items-center gap-3">
+                <h3 class="font-titulo text-3xl">Premium</h3>
+                <span class="rounded-full bg-white/15 px-3 py-1 text-[9px] uppercase tracking-wider text-white">Mais recursos</span>
+              </div>
+              <p class="mt-3 text-4xl">{{ precoPremium }}<span class="text-sm font-normal text-white/65"> / mês</span></p>
+              <p class="mt-3 text-sm leading-6 text-white/90">Mais liberdade e recursos para acompanhar cada detalhe.</p>
+            </div>
+
+            <ul class="relative mt-8 flex-1 space-y-4">
+              @for (beneficio of beneficiosPremium; track beneficio) {
+                <li class="flex items-center gap-3 text-sm text-white/90">
+                  <svg class="h-4 w-4 shrink-0 text-[#D9C5A7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="m5 12.5 4.5 4.5L19 7.5"/>
+                  </svg>
+                  {{ beneficio }}
+                </li>
+              }
+            </ul>
+
+            <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="relative mt-9 rounded-full bg-[#F5EDE3] px-6 py-3.5 text-center text-sm font-medium text-[#62564C] transition hover:bg-white">
+              Começar e assinar depois
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="scroll-mt-24 bg-[#F4EEE7] px-5 py-20 sm:px-8 lg:py-24">
+      <div class="mx-auto max-w-3xl">
+        <div class="text-center">
+          <span class="text-[10px] font-medium uppercase tracking-[0.25em] text-[#A98255]">Estamos aqui para ajudar</span>
+          <h2 class="mt-4 font-titulo text-3xl text-[#49433E] sm:text-4xl">
+            Perguntas frequentes.
+          </h2>
+        </div>
+
+        <div class="mt-10 space-y-3">
+          @for (item of perguntas; track item.pergunta) {
+            <details class="group rounded-xl border border-[#E7DCD0] bg-[#FAF8F5] p-5 transition open:shadow-sm">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-[#49433E] [&::-webkit-details-marker]:hidden">
+                {{ item.pergunta }}
+                <svg class="h-4 w-4 shrink-0 text-[#A98255] transition duration-300 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </summary>
+              <p class="mt-4 border-t border-[#EDE3D8] pt-4 text-sm leading-7 text-[#71665C]">
+                {{ item.resposta }}
+              </p>
+            </details>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAMADA FINAL -->
+    <section class="relative isolate overflow-hidden px-5 py-24 sm:px-8 lg:py-32">
+      <div class="pointer-events-none absolute inset-0 -z-10 bg-[#EDE3D8]/50"></div>
+      <div class="pointer-events-none absolute -right-20 -top-32 -z-10 h-96 w-96 rounded-full border border-[#D9C5B0]/50"></div>
+      <div class="pointer-events-none absolute -right-10 -top-20 -z-10 h-72 w-72 rounded-full border border-[#D9C5B0]/50"></div>
+
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-[10px] font-medium uppercase tracking-[0.25em] text-[#A98255]">O próximo capítulo começa aqui</span>
+        <h2 class="mt-5 font-titulo text-4xl leading-tight text-[#49433E] sm:text-6xl">
+          Seu grande dia merece ser vivido com
+          <em class="text-[#A98255]"> leveza.</em>
+        </h2>
+        <p class="mx-auto mt-6 max-w-xl text-sm leading-7 text-[#71665C] sm:text-base">
+          Organize os detalhes, acompanhe cada conquista e aproveite
+          a jornada até o momento mais esperado.
+        </p>
+        <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="mt-9 inline-flex items-center gap-3 rounded-full bg-[#A98255] px-8 py-4 text-sm font-medium text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#8D704F]">
+          Criar minha conta gratuitamente
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
         </a>
-      </article>
-    </div>
-  </section>
+      </div>
+    </section>
+  </main>
 
-  <!-- ========== PERGUNTAS FREQUENTES ========== -->
-  <section id="faq" class="mx-auto max-w-3xl scroll-mt-24 px-5 pb-20 sm:px-8">
-    <h2 class="text-center font-titulo text-3xl text-carvao sm:text-4xl">Perguntas frequentes</h2>
+  <!-- RODAPÉ -->
+  <footer class="border-t border-[#E5D9CC] bg-[#FAF8F5]">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-9 sm:px-8 md:flex-row">
+      <a routerLink="/" aria-label="Vowly Planner, início">
+        <img src="logo.png" alt="Vowly Planner" class="h-10 w-auto"/>
+      </a>
 
-    <div class="mt-8 space-y-3">
-      @for (item of perguntas; track item.pergunta) {
-        <details class="cartao group p-5!">
-          <summary class="flex list-none items-center justify-between gap-4 text-[15px] font-medium text-carvao focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 [&::-webkit-details-marker]:hidden">
-            {{ item.pergunta }}
-            <svg class="h-4 w-4 shrink-0 text-greige transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </summary>
-          <p class="mt-3 text-sm text-carvao/75">{{ item.resposta }}</p>
-        </details>
-      }
-    </div>
-  </section>
-
-  <!-- ========== CHAMADA FINAL ========== -->
-  <section class="mx-auto max-w-4xl px-5 pb-20 text-center sm:px-8">
-    <h2 class="font-titulo text-3xl text-carvao sm:text-4xl">Pronto para organizar o <em class="italic">grande dia</em>?</h2>
-    <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="mt-8 inline-flex items-center gap-2 rounded-full bg-dourado px-8 py-4 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
-      Criar minha conta
-      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </a>
-  </section>
-
-  <!-- ========== RODAPÉ ========== -->
-  <footer class="border-t border-bege/40 bg-areia/40">
-    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-8 text-center sm:px-8 md:flex-row md:text-left">
-      <img src="logo.png" alt="Vowly Planner" class="h-9 w-auto" />
-      <p class="text-xs text-carvao/60">
+      <p class="text-center text-[11px] text-[#9B9086]">
         © {{ anoAtual }} Vowly Planner. Projeto acadêmico: empresa, dados e cobrança fictícios.
       </p>
+
+      <button type="button" (click)="rolarPara('produto')" class="text-xs text-[#8D704F] transition hover:underline">
+        Voltar ao início ↑
+      </button>
     </div>
   </footer>
 </div>
