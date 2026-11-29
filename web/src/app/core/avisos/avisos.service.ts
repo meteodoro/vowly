@@ -1,7 +1,7 @@
 ﻿import { Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { catchError, filter, forkJoin, of } from 'rxjs';
+import {catchError, filter, forkJoin, of, switchMap} from 'rxjs';
 import { formatarHora } from '../agenda/agenda.util';
 import { CompromissosService } from '../agenda/compromissos.service';
 import { Compromisso } from '../models/compromisso.model';
@@ -12,6 +12,7 @@ import { hojeIso, somarDias, statusDaParcela } from '../parcelas/vencimentos.uti
 import { PreferenciasService } from '../perfil/preferencias.service';
 import { TarefasService } from '../tarefas/tarefas.service';
 import { rotuloDoPrazo, situacaoDaTarefa } from '../tarefas/tarefas.util';
+import { AssinaturaService } from '../assinatura/assinatura.service';
 
 export interface Aviso {
   tipo: 'parcela' | 'compromisso' | 'tarefa';
@@ -37,6 +38,7 @@ export class AvisosService {
   private readonly compromissosService = inject(CompromissosService);
   private readonly tarefasService = inject(TarefasService);
   private readonly preferencias = inject(PreferenciasService);
+  private readonly assinaturaService = inject(AssinaturaService);
 
   private readonly parcelasBase = signal<Parcela[]>([]);
   private readonly compromissosBase = signal<Compromisso[]>([]);
@@ -116,7 +118,13 @@ export class AvisosService {
     forkJoin({
       parcelas: this.parcelasService.listar(),
       compromissos: this.compromissosService.listar(),
-      tarefas: this.tarefasService.listar().pipe(catchError(() => of([] as Tarefa[]))),
+      // Checklist é Premium: no plano gratuito nem consulta (evita um 403 a cada navegação)
+      tarefas: this.assinaturaService.obter().pipe(
+        switchMap((assinatura) =>
+          assinatura.plano === 'premium' ? this.tarefasService.listar() : of([] as Tarefa[]),
+        ),
+        catchError(() => of([] as Tarefa[])),
+      ),
     }).subscribe({
       next: ({ parcelas, compromissos, tarefas }) => {
         this.parcelasBase.set(parcelas);
