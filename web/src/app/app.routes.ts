@@ -22,6 +22,14 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/redefinir-senha.page').then((m) => m.RedefinirSenhaPage),
   },
 
+  // Home pública (quem já está logado vai direto para a página inicial do perfil)
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [visitanteGuard],
+    loadComponent: () => import('./features/landing/landing.page').then((m) => m.LandingPage),
+  },
+
   // Onboarding do casal (tela cheia, fora do shell)
   {
     path: 'boas-vindas',

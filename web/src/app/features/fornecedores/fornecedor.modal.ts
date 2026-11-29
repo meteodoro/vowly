@@ -8,11 +8,13 @@
   OnInit,
   Output,
   ViewChild,
+  computed,
+  inject,
   signal,
 } from '@angular/core';
+import { CategoriasService } from '../../core/categorias/categorias.service';
 import { DocumentosFornecedor } from './documentos-fornecedor';
 import { emailValido } from '../../core/fornecedores/fornecedores.util';
-import { CATEGORIAS } from '../../core/models/despesa.model';
 import { DadosFornecedor, Fornecedor, STATUS_FORNECEDOR, StatusFornecedor } from '../../core/models/fornecedor.model';
 
 const MAXIMO_ITENS = 10;
@@ -35,11 +37,25 @@ export class FornecedorModal implements OnInit, AfterViewInit {
 
   @ViewChild('campoNome') private campoNome?: ElementRef<HTMLInputElement>;
 
-  protected readonly categorias = [...CATEGORIAS, 'Outros'];
+  private readonly categoriasService = inject(CategoriasService);
+
+  /** Categorias do casamento (API) + "Outros". Na edição, mantém a categoria atual mesmo que ela não esteja mais na lista. */
+  protected readonly categorias = computed(() => {
+    const nomes = this.categoriasService.lista().map((c) => c.nome);
+    if (!nomes.includes('Outros')) nomes.push('Outros');
+    const atual = this.fornecedor?.categoria;
+    if (atual && !nomes.includes(atual)) nomes.unshift(atual);
+    return nomes;
+  });
+
+  // Escolha feita à mão; enquanto não há, vale a categoria do fornecedor (edição) ou a primeira da lista.
+  protected readonly categoriaEscolhida = signal<string | null>(null);
+  protected readonly categoria = computed(
+    () => this.categoriaEscolhida() ?? this.fornecedor?.categoria ?? this.categorias()[0] ?? 'Outros',
+  );
   protected readonly statusOpcoes = STATUS_FORNECEDOR;
 
   protected readonly nome = signal('');
-  protected readonly categoria = signal<string>(CATEGORIAS[0]);
   protected readonly status = signal<StatusFornecedor>('cotando');
   protected readonly contato = signal('');
   protected readonly telefone = signal('');
@@ -58,11 +74,13 @@ export class FornecedorModal implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    // A tela de fornecedores não carrega as categorias; se ainda não vieram, busca aqui
+    if (this.categoriasService.lista().length === 0) this.categoriasService.carregar();
+
     const f = this.fornecedor;
     if (!f) return;
 
     this.nome.set(f.nome);
-    this.categoria.set(f.categoria);
     this.status.set(f.status);
     this.contato.set(f.contato ?? '');
     this.telefone.set(f.telefone ?? '');

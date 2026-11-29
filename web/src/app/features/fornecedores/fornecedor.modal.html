@@ -26,8 +26,8 @@
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="block text-sm text-carvao/80">
           Categoria
-          <select (change)="categoria.set(valor($event))" class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
-            @for (opcao of categorias; track opcao) {
+          <select (change)="categoriaEscolhida.set(valor($event))" class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none focus:ring-2 focus:ring-dourado/20">
+            @for (opcao of categorias(); track opcao) {
               <option [value]="opcao" [selected]="opcao === categoria()">{{ opcao }}</option>
             }
           </select>

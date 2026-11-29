@@ -1,113 +1,83 @@
-﻿import { Injectable, inject } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
-import { AssinaturaService } from '../assinatura/assinatura.service';
+﻿import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map, of } from 'rxjs';
+import { API } from '../api/api.config';
+import { CriarTarefasLoteApi, DefinirConclusaoApi, SalvarTarefaApi, TarefaApi } from '../api/tarefas-api.model';
 import { DadosCasamentoService } from '../casamento/dados-casamento.service';
-import { exigirPremium } from '../assinatura/premium.util';
-import { DadosTarefa, Tarefa } from '../models/tarefa.model';
-import { hojeIso, somarDias } from '../parcelas/vencimentos.util';
+import { DadosTarefa, IdEtapa, Tarefa } from '../models/tarefa.model';
+import { hojeIso } from '../parcelas/vencimentos.util';
 import { ETAPAS } from './checklist-pronto';
 import { prazoDoChecklist } from './tarefas.util';
 
-// Dados de exemplo, com prazos relativos a hoje. TODO: trocar pelas chamadas HttpClient quando a
-// API estiver pronta (GET/POST /tarefas, PUT/DELETE /tarefas/{id} e PATCH /tarefas/{id}/conclusao).
-// A API também precisa recusar (403) quem não é Premium.
-const hoje = hojeIso();
-const em = (dias: number): string => somarDias(hoje, dias);
+function paraTarefa(r: TarefaApi): Tarefa {
+  return {
+    id: r.id,
+    titulo: r.titulo,
+    prazo: r.prazo,
+    responsavel: r.responsavel,
+    concluida: r.concluida,
+    etapa: r.etapa as IdEtapa | null,
+  };
+}
 
-const EXEMPLOS: Tarefa[] = [
-  { id: 1, titulo: 'Conversar com a família sobre os convidados', prazo: em(12), responsavel: 'Maria', concluida: false, etapa: null },
-  { id: 2, titulo: 'Montar a playlist da recepção', prazo: null, responsavel: null, concluida: false, etapa: null },
-  { id: 3, titulo: 'Comprar os sapatos', prazo: em(-5), responsavel: 'Maria', concluida: true, etapa: null },
-];
+function paraCorpo(dados: DadosTarefa): SalvarTarefaApi {
+  return {
+    titulo: dados.titulo.trim(),
+    prazo: dados.prazo,
+    responsavel: dados.responsavel,
+    etapa: dados.etapa,
+  };
+}
 
+// Checklist de tarefas (Premium: a API responde 403 para o plano gratuito).
 @Injectable({ providedIn: 'root' })
 export class TarefasService {
-  private readonly assinaturaService = inject(AssinaturaService);
+  private readonly http = inject(HttpClient);
   private readonly casamentoService = inject(DadosCasamentoService);
-  private readonly banco: Tarefa[] = EXEMPLOS.map((t) => ({ ...t }));
-  private proximoId = 100;
 
   listar(): Observable<Tarefa[]> {
-    return this.premium(() => of(this.banco.map((t) => ({ ...t }))));
+    return this.http.get<TarefaApi[]>(`${API}/tarefas`).pipe(map((lista) => lista.map(paraTarefa)));
   }
 
   /** Data do casamento (aaaa-mm-dd), usada para calcular os prazos do checklist pronto. */
   dataDoCasamento(): Observable<string> {
-    return this.premium(() => of(this.casamentoService.casamento().data));
+    return of(this.casamentoService.casamento().data);
   }
 
   /**
-   * Adiciona as tarefas do checklist pronto, com prazos calculados a partir da data do casamento.
-   * Tarefas que já existem na mesma etapa (mesmo título) não são repetidas, e as que teriam prazo
-   * no passado entram sem prazo. TODO: na API, um endpoint único (ex.: POST /tarefas/checklist-pronto)
-   * que cria tudo numa transação e devolve as tarefas criadas.
+   * Cria as tarefas do checklist pronto. O conteúdo e os prazos são calculados aqui (prazos que já
+   * passaram entram sem prazo); a API grava tudo de uma vez e ignora o que já existe na mesma etapa
+   * com o mesmo título. Devolve só as tarefas criadas.
    */
   aplicarChecklistPronto(dataCasamento: string): Observable<Tarefa[]> {
-    return this.premium(() => {
-      const chave = (etapa: string | null, titulo: string): string => `${etapa}|${titulo.trim().toLowerCase()}`;
-      const existentes = new Set(this.banco.map((t) => chave(t.etapa, t.titulo)));
-      const hojeAgora = hojeIso();
-      const criadas: Tarefa[] = [];
+    const hoje = hojeIso();
+    const corpo: CriarTarefasLoteApi = {
+      tarefas: ETAPAS.flatMap((etapa) =>
+        etapa.tarefas.map((modelo) => ({
+          titulo: modelo.titulo,
+          prazo: prazoDoChecklist(dataCasamento, modelo.diasAntes, hoje),
+          etapa: etapa.id as string,
+        })),
+      ),
+    };
 
-      for (const etapa of ETAPAS) {
-        for (const modelo of etapa.tarefas) {
-          if (existentes.has(chave(etapa.id, modelo.titulo))) continue;
-
-          const nova: Tarefa = {
-            id: this.proximoId++,
-            titulo: modelo.titulo,
-            prazo: prazoDoChecklist(dataCasamento, modelo.diasAntes, hojeAgora),
-            responsavel: null,
-            concluida: false,
-            etapa: etapa.id,
-          };
-          this.banco.push(nova);
-          criadas.push({ ...nova });
-        }
-      }
-      return of(criadas);
-    });
+    return this.http.post<TarefaApi[]>(`${API}/tarefas/lote`, corpo).pipe(map((lista) => lista.map(paraTarefa)));
   }
 
   criar(dados: DadosTarefa): Observable<Tarefa> {
-    return this.premium(() => {
-      const nova: Tarefa = { id: this.proximoId++, ...dados, titulo: dados.titulo.trim(), concluida: false };
-      this.banco.push(nova);
-      return of({ ...nova });
-    });
+    return this.http.post<TarefaApi>(`${API}/tarefas`, paraCorpo(dados)).pipe(map(paraTarefa));
   }
 
   atualizar(id: number, dados: DadosTarefa): Observable<Tarefa> {
-    return this.premium(() => {
-      const atual = this.banco.find((t) => t.id === id);
-      if (!atual) return throwError(() => new Error('Tarefa não encontrada.'));
-
-      Object.assign(atual, { ...dados, titulo: dados.titulo.trim() });
-      return of({ ...atual });
-    });
+    return this.http.put<TarefaApi>(`${API}/tarefas/${id}`, paraCorpo(dados)).pipe(map(paraTarefa));
   }
 
   definirConclusao(id: number, concluida: boolean): Observable<Tarefa> {
-    return this.premium(() => {
-      const atual = this.banco.find((t) => t.id === id);
-      if (!atual) return throwError(() => new Error('Tarefa não encontrada.'));
-
-      atual.concluida = concluida;
-      return of({ ...atual });
-    });
+    const corpo: DefinirConclusaoApi = { concluida };
+    return this.http.patch<TarefaApi>(`${API}/tarefas/${id}/conclusao`, corpo).pipe(map(paraTarefa));
   }
 
   excluir(id: number): Observable<void> {
-    return this.premium(() => {
-      const indice = this.banco.findIndex((t) => t.id === id);
-      if (indice < 0) return throwError(() => new Error('Tarefa não encontrada.'));
-
-      this.banco.splice(indice, 1);
-      return of(undefined);
-    });
-  }
-
-  private premium<T>(operacao: () => Observable<T>): Observable<T> {
-    return exigirPremium(this.assinaturaService, 'O checklist de tarefas', operacao);
+    return this.http.delete<void>(`${API}/tarefas/${id}`);
   }
 }

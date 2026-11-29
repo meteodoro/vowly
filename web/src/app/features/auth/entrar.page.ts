@@ -18,7 +18,7 @@ export class EntrarPage {
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
 
-  protected readonly modo = signal<Modo>('entrar');
+  protected readonly modo = signal<Modo>(this.modoInicial());
   protected readonly nome = signal('');
   protected readonly email = signal('');
   protected readonly senha = signal('');
@@ -69,6 +69,10 @@ export class EntrarPage {
 
   protected marcado(evento: Event): boolean {
     return (evento.target as HTMLInputElement).checked;
+  }
+
+  private modoInicial(): Modo {
+    return this.rota.snapshot.queryParamMap.get('aba') === 'cadastrar' ? 'cadastrar' : 'entrar';
   }
 
   /**

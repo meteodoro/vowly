@@ -18,7 +18,7 @@ const STATUS_DO_FRONT: Record<StatusDespesaApi, StatusDespesa> = {
 };
 
 /** "Atrasada" não existe na API: é uma despesa não paga cujo próximo vencimento já passou. */
-function paraDespesa(r: DespesaApi, hoje: string): Despesa {
+export function paraDespesa(r: DespesaApi, hoje: string): Despesa {
   let status = STATUS_DO_FRONT[r.status];
   if (status !== 'paga' && r.proximoVencimento && r.proximoVencimento < hoje) status = 'atrasada';
 
@@ -37,6 +37,17 @@ function paraDespesa(r: DespesaApi, hoje: string): Despesa {
   };
 }
 
+export function paraCriarDespesaApi(dados: NovaDespesa): CriarDespesaApi {
+  return {
+    descricao: dados.descricao.trim(),
+    valorTotal: dados.valorTotal,
+    categoriaId: dados.categoriaId,
+    quantidadeParcelas: dados.parcelas,
+    primeiroVencimento: dados.primeiroVencimento,
+    status: dados.parcelas === 1 && dados.status === 'paga' ? 'Paga' : 'APagar',
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class DespesasService {
   private readonly http = inject(HttpClient);
@@ -49,14 +60,7 @@ export class DespesasService {
 
   /** Uma chamada só: a API grava a despesa e as parcelas juntas (à vista = 1 parcela). */
   criar(dados: NovaDespesa): Observable<Despesa> {
-    const corpo: CriarDespesaApi = {
-      descricao: dados.descricao.trim(),
-      valorTotal: dados.valorTotal,
-      categoriaId: dados.categoriaId,
-      quantidadeParcelas: dados.parcelas,
-      primeiroVencimento: dados.primeiroVencimento,
-      status: dados.parcelas === 1 && dados.status === 'paga' ? 'Paga' : 'APagar',
-    };
+    const corpo = paraCriarDespesaApi(dados);
     return this.http.post<DespesaApi>(`${API}/despesas`, corpo).pipe(map((r) => paraDespesa(r, hojeIso())));
   }
 

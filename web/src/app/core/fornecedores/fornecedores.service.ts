@@ -1,99 +1,106 @@
-﻿import { Injectable, inject } from '@angular/core';
-import { Observable, map, of, switchMap, throwError } from 'rxjs';
-import { AssinaturaService } from '../assinatura/assinatura.service';
+﻿import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+import { API } from '../api/api.config';
+import {
+  ContratacaoApi,
+  ContratarFornecedorApi,
+  FornecedorApi,
+  SalvarFornecedorApi,
+  StatusFornecedorApi,
+} from '../api/fornecedores-api.model';
+import { paraCriarDespesaApi, paraDespesa } from '../despesas/despesas.service';
 import { Despesa, NovaDespesa } from '../models/despesa.model';
-import { DadosFornecedor, Fornecedor } from '../models/fornecedor.model';
-import { DespesasService } from '../despesas/despesas.service';
+import { DadosFornecedor, Fornecedor, StatusFornecedor } from '../models/fornecedor.model';
+import { hojeIso } from '../parcelas/vencimentos.util';
 
-// Dados de exemplo. TODO: trocar pelas chamadas HttpClient quando a API estiver pronta
-// (GET/POST /fornecedores e PUT/DELETE /fornecedores/{id}). A API também precisa recusar
-// (403) quem não é Premium: esconder a tela no Angular não protege os dados.
-const EXEMPLOS: Fornecedor[] = [
-  { id: 1, nome: 'Buffet Bella Ve', categoria: 'Buffet', status: 'cotando', contato: 'Camila', telefone: '(47) 99999-1234', email: 'contato@bellave.com.br', observacoes: 'Degustação marcada.', valorOrcado: 18500, condicoesPagamento: '30% de entrada + 6x sem juros', pros: ['Cardápio completo', 'Equipe própria de garçons', 'Local já incluso'], contras: ['Mais caro', 'Prazo de cancelamento curto'] },
-  { id: 2, nome: 'Buffet Sabor & Arte', categoria: 'Buffet', status: 'cotando', contato: 'Rodrigo', telefone: '(47) 98888-7766', email: null, observacoes: null, valorOrcado: 15200, condicoesPagamento: '50% de entrada + saldo na semana do evento', pros: ['Melhor preço', 'Bolo incluso'], contras: ['Cardápio mais simples', 'Garçons cobrados à parte'] },
-  { id: 3, nome: 'Ateliê Flor & Cia', categoria: 'Decoração', status: 'contratado', contato: 'Renata', telefone: '(47) 98888-4321', email: null, observacoes: 'Flores do altar e centros de mesa.', valorOrcado: 7800, condicoesPagamento: null, pros: [], contras: [] },
-  { id: 4, nome: 'Lume Fotografia', categoria: 'Fotografia', status: 'cotando', contato: 'Bruno', telefone: '(47) 97777-5678', email: 'bruno@lume.foto', observacoes: 'Pediu o orçamento do pacote completo.', valorOrcado: 6200, condicoesPagamento: '3x no cartão', pros: ['Álbum incluso'], contras: ['Entrega das fotos em 60 dias'] },
-  { id: 5, nome: 'Foto Encanto', categoria: 'Fotografia', status: 'cotando', contato: null, telefone: '(47) 96666-9988', email: null, observacoes: null, valorOrcado: null, condicoesPagamento: null, pros: [], contras: [] },
-  { id: 6, nome: 'Atelier Noivas', categoria: 'Vestido', status: 'contratado', contato: null, telefone: '(47) 3333-2211', email: null, observacoes: null, valorOrcado: 4300, condicoesPagamento: null, pros: [], contras: [] },
-];
+const STATUS_DO_FRONT: Record<StatusFornecedorApi, StatusFornecedor> = {
+  Cotando: 'cotando',
+  Contratado: 'contratado',
+  Descartado: 'descartado',
+};
+
+const STATUS_DA_API: Record<StatusFornecedor, StatusFornecedorApi> = {
+  cotando: 'Cotando',
+  contratado: 'Contratado',
+  descartado: 'Descartado',
+};
+
+function paraFornecedor(r: FornecedorApi): Fornecedor {
+  return {
+    id: r.id,
+    nome: r.nome,
+    categoria: r.servico,
+    status: STATUS_DO_FRONT[r.status],
+    contato: r.contato,
+    telefone: r.telefone,
+    email: r.email,
+    observacoes: r.observacoes,
+    valorOrcado: r.valorOrcado,
+    condicoesPagamento: r.condicoesPagamento,
+    pros: r.pros,
+    contras: r.contras,
+  };
+}
+
+function paraCorpo(dados: DadosFornecedor): SalvarFornecedorApi {
+  return {
+    nome: dados.nome.trim(),
+    servico: dados.categoria,
+    status: STATUS_DA_API[dados.status],
+    contato: dados.contato,
+    telefone: dados.telefone,
+    email: dados.email,
+    observacoes: dados.observacoes,
+    valorOrcado: dados.valorOrcado,
+    condicoesPagamento: dados.condicoesPagamento,
+    pros: dados.pros,
+    contras: dados.contras,
+  };
+}
 
 export interface ResultadoContratacao {
   escolhido: Fornecedor;
+  /** Null na contratação direta (sem comparação). */
   descartado: Fornecedor | null;
   despesa: Despesa;
 }
 
-const copiar = (f: Fornecedor): Fornecedor => ({ ...f, pros: [...f.pros], contras: [...f.contras] });
-
+// Fornecedores do casamento (Premium: a API responde 403 para o plano gratuito).
 @Injectable({ providedIn: 'root' })
 export class FornecedoresService {
-  private readonly assinaturaService = inject(AssinaturaService);
-  private readonly despesasService = inject(DespesasService);
-  private readonly banco: Fornecedor[] = EXEMPLOS.map(copiar);
-  private proximoId = 100;
+  private readonly http = inject(HttpClient);
 
   listar(): Observable<Fornecedor[]> {
-    return this.somentePremium(() => of(this.banco.map(copiar)));
+    return this.http.get<FornecedorApi[]>(`${API}/fornecedores`).pipe(map((lista) => lista.map(paraFornecedor)));
   }
 
   criar(dados: DadosFornecedor): Observable<Fornecedor> {
-    return this.somentePremium(() => {
-      const novo: Fornecedor = copiar({ id: this.proximoId++, ...dados, nome: dados.nome.trim() });
-      this.banco.push(novo);
-      return of(copiar(novo));
-    });
+    return this.http.post<FornecedorApi>(`${API}/fornecedores`, paraCorpo(dados)).pipe(map(paraFornecedor));
   }
 
   atualizar(id: number, dados: DadosFornecedor): Observable<Fornecedor> {
-    return this.somentePremium(() => {
-      const atual = this.banco.find((f) => f.id === id);
-      if (!atual) return throwError(() => new Error('Fornecedor não encontrado.'));
-
-      Object.assign(atual, { ...dados, nome: dados.nome.trim(), pros: [...dados.pros], contras: [...dados.contras] });
-      return of(copiar(atual));
-    });
+    return this.http.put<FornecedorApi>(`${API}/fornecedores/${id}`, paraCorpo(dados)).pipe(map(paraFornecedor));
   }
 
+  /** As despesas ligadas ao fornecedor continuam (a API só solta o vínculo). */
   excluir(id: number): Observable<void> {
-    return this.somentePremium(() => {
-      const indice = this.banco.findIndex((f) => f.id === id);
-      if (indice < 0) return throwError(() => new Error('Fornecedor não encontrado.'));
-
-      this.banco.splice(indice, 1);
-      return of(undefined);
-    });
+    return this.http.delete<void>(`${API}/fornecedores/${id}`);
   }
 
   /**
-   * Contrata o fornecedor escolhido na comparação: ele vira "contratado", o outro vira "descartado"
-   * e a despesa é criada. TODO: na API isto deve ser um único endpoint (ex.: POST /fornecedores/{id}/contratar),
-   * numa só transação, para nunca ficar com a despesa criada e os fornecedores sem atualizar (ou o contrário).
+   * Uma chamada só: a API marca o escolhido como contratado, o outro (se houver) como descartado
+   * e cria a despesa ligada ao escolhido, tudo na mesma transação.
    */
   contratar(escolhidoId: number, descartadoId: number | null, despesa: NovaDespesa): Observable<ResultadoContratacao> {
-    return this.somentePremium(() => {
-      const escolhido = this.banco.find((f) => f.id === escolhidoId);
-      const descartado = descartadoId === null ? null : (this.banco.find((f) => f.id === descartadoId) ?? null);
-      if (!escolhido || (descartadoId !== null && !descartado)) {
-        return throwError(() => new Error('Fornecedor não encontrado.'));
-      }
+    const corpo: ContratarFornecedorApi = { descartadoId, despesa: paraCriarDespesaApi(despesa) };
 
-      return this.despesasService.criar(despesa).pipe(
-        map((criada) => {
-          escolhido.status = 'contratado';
-          if (descartado) descartado.status = 'descartado';
-          return { escolhido: copiar(escolhido), descartado: descartado ? copiar(descartado) : null, despesa: criada };
-        }),
-      );
-    });
-  }
-
-  /** Simula a recusa (403) que a API deve dar a quem está no plano gratuito. */
-  private somentePremium<T>(operacao: () => Observable<T>): Observable<T> {
-    return this.assinaturaService.obter().pipe(
-      map((assinatura) => assinatura.plano === 'premium'),
-      switchMap((premium) =>
-        premium ? operacao() : throwError(() => new Error('Fornecedores é um recurso do plano Premium.')),
-      ),
+    return this.http.post<ContratacaoApi>(`${API}/fornecedores/${escolhidoId}/contratar`, corpo).pipe(
+      map((r) => ({
+        escolhido: paraFornecedor(r.escolhido),
+        descartado: r.descartado ? paraFornecedor(r.descartado) : null,
+        despesa: paraDespesa(r.despesa, hojeIso()),
+      })),
     );
   }
 }
