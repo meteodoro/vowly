@@ -15,6 +15,7 @@ public abstract class VowlyControllerBase : ControllerBase
         TipoErro.Conflito => Conflict(new { mensagem }),
         TipoErro.NaoAutorizado => Unauthorized(new { mensagem }),
         TipoErro.ErroInterno => StatusCode(StatusCodes.Status500InternalServerError, new { mensagem }),
+        TipoErro.Proibido => StatusCode(StatusCodes.Status403Forbidden, new { mensagem }),
         _ => BadRequest(new { mensagem })
     };
 }

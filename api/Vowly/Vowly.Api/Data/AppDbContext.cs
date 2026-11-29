@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Vowly.Api.Enums;
 using Vowly.Api.Models;
 
 namespace Vowly.Api.Data;
@@ -77,6 +78,21 @@ public class AppDbContext : IdentityDbContext<Usuario>
             .WithOne(d => d.Fornecedor)
             .HasForeignKey(d => d.FornecedorId)
             .OnDelete(DeleteBehavior.SetNull);
+        
+        modelBuilder.Entity<Fornecedor>(e =>
+        {
+            e.Property(f => f.Status).HasConversion<string>().HasMaxLength(20).HasDefaultValue(StatusFornecedor.Cotando);
+            e.Property(f => f.ValorOrcado).HasPrecision(18, 2);
+            e.Property(f => f.Nome).HasMaxLength(100);
+            e.Property(f => f.Servico).HasMaxLength(60);
+        });
+        modelBuilder.Entity<Tarefa>(e =>
+        {
+            e.Property(t => t.Titulo).HasMaxLength(120);
+            e.Property(t => t.Etapa).HasMaxLength(40);
+            e.Property(t => t.Responsavel).HasMaxLength(60);
+            e.HasIndex(t => t.CasamentoId);
+        });
         
         modelBuilder.Entity<Cobranca>()
             .Property(c => c.Valor)

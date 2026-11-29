@@ -32,7 +32,10 @@ using Vowly.Api.Services.Comum;
 using Vowly.Api.Services.Email;
 using Microsoft.AspNetCore.HttpOverrides;
 using Vowly.Api.Repositories.Contas;
+using Vowly.Api.Repositories.Tarefas;
 using Vowly.Api.Services.Contas;
+using Vowly.Api.Services.Fornecedores;
+using Vowly.Api.Services.Tarefas;
 
 
 namespace Vowly.Api;
@@ -43,8 +46,12 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+        var stringConexao = builder.Configuration.GetConnectionString("DefaultConnection");
+        if (string.IsNullOrWhiteSpace(stringConexao))
+            throw new InvalidOperationException(
+                "ConnectionStrings:DefaultConnection não configurada. Use user-secrets ou a variável ConnectionStrings__DefaultConnection.");
+
+        builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(stringConexao));
 
         builder.Services.AddIdentityCore<Usuario>(options =>
             {
@@ -108,13 +115,20 @@ public class Program
         builder.Services.AddScoped<IResumoFinanceiroService, ResumoFinanceiroService>();
         builder.Services.AddScoped<ICompromissoService, CompromissoService>();
         builder.Services.AddScoped<IRelatorioEmpresaService, RelatorioEmpresaService>();
-        builder.Services.AddScoped<IContaService, ContaService>();     
+        builder.Services.AddScoped<IContaService, ContaService>();
+        builder.Services.AddScoped<IExigenciaPremium, ExigenciaPremium>();
+        builder.Services.AddScoped<IFornecedorService, FornecedorService>();
+        builder.Services.AddScoped<ITarefaRepository, TarefaRepository>();
+        builder.Services.AddScoped<ITarefaService, TarefaService>();
         
         builder.Services.Configure<ForwardedHeadersOptions>(o =>
             o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
         
-        if (builder.Environment.IsDevelopment())
+        var provedorEmail = builder.Configuration["Email:Provedor"];
+
+        if (builder.Environment.IsDevelopment()
+            || string.Equals(provedorEmail, "Log", StringComparison.OrdinalIgnoreCase))
             builder.Services.AddScoped<IEmailService, LogEmailService>();
         else
             builder.Services.AddScoped<IEmailService, SmtpEmailService>();

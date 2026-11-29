@@ -6,5 +6,8 @@ public enum TipoErro
     Conflito,
     Invalido,
     NaoAutorizado,
-    ErroInterno
+    ErroInterno,
+    // Logado, mas sem direito ao recurso (ex.: plano gratuito). Vira 403, nunca 401:
+    // o front trata 401 como sessão expirada e desloga.
+    Proibido
 }
