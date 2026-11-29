@@ -1,15 +1,15 @@
-﻿<main class="flex min-h-screen items-center justify-center bg-linear-to-br from-[#F8EFE6] to-[#F3E6DA] p-4 sm:p-8">
+﻿<main class="flex min-h-screen items-center justify-center bg-linear-to-br from-creme via-areia/40 to-creme p-4 sm:p-8">
   <div class="grid w-full max-w-5xl overflow-hidden rounded-[28px] bg-creme shadow-[0_30px_80px_-20px_rgba(120,90,50,0.25)] md:grid-cols-2">
 
     <!-- ========== LADO ESQUERDO (marca) ========== -->
-    <section class="relative hidden flex-col overflow-hidden bg-linear-to-b from-[#F3E6DA] to-[#EBDACB] px-12 py-14 md:flex">
+    <section class="relative hidden flex-col overflow-hidden bg-linear-to-b from-areia/50 to-areia px-12 py-14 md:flex">
 
       <div class="relative z-10 flex justify-center">
         <img src="logo.png" alt="Vowly Planner" class="w-72 h-auto" />
       </div>
 
       <div class="relative z-10 mt-14 pl-8">
-        <h2 class="font-serif text-[34px] leading-tight text-carvao">
+        <h2 class="text-[34px] leading-tight text-carvao">
           Planeje o casamento<br />dos seus sonhos.
         </h2>
         <p class="mt-5 max-w-xs text-[17px] leading-relaxed text-carvao">
@@ -39,7 +39,7 @@
       </div>
 
       <!-- Decoração: flores -->
-      <img src="flores.jpg" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom opacity-50"/>
+      <img src="flores.jpg" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom opacity-80"/>
     </section>
 
     <!-- ========== LADO DIREITO (formulário) ========== -->
@@ -69,12 +69,12 @@
       <header class="mt-10">
         @if (modo() === 'entrar') {
           <div class="animate-aparecer motion-reduce:animate-none">
-            <h2 class="font-serif text-4xl text-carvao">Bem-vindo de volta!</h2>
+            <h2 class="text-4xl text-carvao">Bem-vindo de volta!</h2>
             <p class="mt-3 text-[15px] text-carvao/90">Entre para continuar planejando seu casamento.</p>
           </div>
         } @else {
           <div class="animate-aparecer motion-reduce:animate-none">
-            <h2 class="font-serif text-4xl text-carvao">Vamos começar?</h2>
+            <h2 class="text-4xl text-carvao">Vamos começar?</h2>
             <p class="mt-3 text-[15px] text-carvao/90">Crie sua conta para organizar o seu casamento.</p>
           </div>
         }
