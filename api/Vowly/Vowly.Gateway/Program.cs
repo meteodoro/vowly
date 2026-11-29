@@ -63,9 +63,13 @@ app.UseStatusCodePages(async contexto =>
     await resposta.WriteAsJsonAsync(new { mensagem });
 });
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapReverseProxy();
+app.MapFallbackToFile("index.html");
 
 app.Run();
