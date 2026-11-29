@@ -1,0 +1,12 @@
+﻿**/bin
+**/obj
+**/node_modules
+**/.angular
+**/.idea
+**/.vs
+**/.vscode
+**/.git
+**/.env
+**/*.db
+**/http-client.private.env.json
+web/dist
