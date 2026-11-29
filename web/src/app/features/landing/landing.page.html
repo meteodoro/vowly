@@ -1,0 +1,261 @@
+﻿<div class="relative isolate min-h-screen overflow-x-clip bg-linear-to-br from-creme via-areia/40 to-creme">
+
+  <!-- ========== CABEÇALHO ========== -->
+  <header class="sticky top-0 z-30 border-b border-bege/30 bg-creme/80 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+      <a routerLink="/" aria-label="Vowly Planner, início" class="shrink-0">
+        <img src="logo.png" alt="Vowly Planner" class="h-11 w-auto" />
+      </a>
+
+      <nav class="hidden items-center gap-8 text-[15px] text-carvao lg:flex" aria-label="Seções da página">
+        @for (item of menu; track item.id) {
+          <button type="button" (click)="rolarPara(item.id)" class="transition hover:text-dourado focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+            {{ item.rotulo }}
+          </button>
+        }
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a routerLink="/entrar" class="rounded-full border border-dourado px-5 py-2.5 text-[15px] font-medium text-dourado transition hover:bg-dourado/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+          Entrar
+        </a>
+        <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="rounded-full bg-dourado px-5 py-2.5 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+          Cadastrar
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== HERO ========== -->
+  <section class="relative isolate">
+    <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_40%,transparent)]" aria-hidden="true">
+      <img src="cabecalho.png" alt="" class="absolute right-0 top-0 h-full w-full object-cover object-center opacity-70 [mask-image:linear-gradient(to_left,black_55%,transparent_95%)] lg:w-4/5" />
+    </div>
+
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
+      <div>
+        <h1 class="font-titulo text-4xl leading-tight text-carvao sm:text-5xl lg:text-6xl">
+          Planeje o casamento dos seus sonhos com
+          <em class="italic">organização e leveza</em>
+        </h1>
+        <p class="mt-6 max-w-xl text-lg text-carvao/80">
+          Controle seus gastos, acompanhe parcelas e vencimentos e organize a agenda de compromissos, tudo em um só lugar.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="flex items-center gap-2 rounded-full bg-dourado px-7 py-3.5 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+            Começar agora
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <button type="button" (click)="rolarPara('funcionalidades')" class="rounded-full border border-dourado px-7 py-3.5 text-[15px] font-medium text-dourado transition hover:bg-dourado/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+            Conheça o app
+          </button>
+        </div>
+      </div>
+
+      <!-- Prévia do painel (ilustração com dados fictícios) -->
+      <div class="relative" aria-hidden="true">
+        <div class="rounded-[28px] border border-bege/40 bg-white/50 p-4 shadow-[0_30px_70px_-30px_rgba(120,90,50,0.45)] backdrop-blur sm:p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-titulo text-xl text-carvao sm:text-2xl">Olá, Maria Eduarda!</p>
+              <p class="mt-0.5 flex items-center gap-1.5 text-xs text-carvao/70 sm:text-sm">
+                Tudo organizado para o grande dia
+                <svg class="h-3.5 w-3.5 text-greige" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>
+              </p>
+            </div>
+            <span class="rounded-full bg-dourado px-3 py-1.5 text-[11px] font-medium text-white sm:text-xs">+ Nova despesa</span>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+            @for (cartao of cartoesPrevia; track cartao.rotulo) {
+              <div class="rounded-xl border border-bege/40 bg-white/70 p-3">
+                <p class="text-[11px] text-carvao/70">{{ cartao.rotulo }}</p>
+                <p class="mt-1 text-[13px] font-semibold text-carvao sm:text-sm">{{ cartao.valor }}</p>
+                @if (cartao.pct !== undefined) {
+                  <p class="mt-1 text-[10px] text-carvao/60">{{ cartao.pct }}%</p>
+                  <div class="mt-0.5 h-1 overflow-hidden rounded-full bg-bege/40">
+                    <div class="h-full rounded-full" [style.width.%]="cartao.pct" [style.background]="cartao.cor"></div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="mt-3 grid gap-3 sm:grid-cols-[1.1fr_1fr]">
+            <div class="rounded-xl border border-bege/40 bg-white/70 p-4">
+              <p class="font-titulo text-base text-carvao">Seu casamento em um só lugar</p>
+              <div class="mt-3 flex items-center gap-4">
+                <div class="relative h-24 w-24 shrink-0">
+                  <svg viewBox="0 0 100 100" class="h-full w-full -rotate-90">
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="#EDE6DD" stroke-width="9" />
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="#8F9A7E" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="95 5" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span class="font-titulo text-xl text-carvao">95%</span>
+                    <span class="px-3 text-[8px] leading-tight text-carvao/70">do orçamento comprometido</span>
+                  </div>
+                </div>
+                <ul class="flex-1 space-y-1.5 text-[11px] text-carvao">
+                  <li class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#8F9A7E]"></span>Pago</span><span>R$ 38.470,00</span></li>
+                  <li class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#E6C579]"></span>Em pagamento</span><span>R$ 7.200,00</span></li>
+                  <li class="flex items-center justify-between gap-2"><span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#D98F86]"></span>A pagar</span><span>R$ 18.730,00</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-bege/40 bg-white/70 p-4">
+              <p class="font-titulo text-base text-carvao">Próximas parcelas</p>
+              <ul class="mt-3 space-y-3">
+                @for (parcela of parcelasPrevia; track parcela.descricao) {
+                  <li class="flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-2">
+                      <span class="mt-1 h-2 w-2 shrink-0 rounded-full" [style.background]="parcela.cor"></span>
+                      <div>
+                        <p class="text-[11px] text-carvao">{{ parcela.descricao }}</p>
+                        <p class="text-[10px] text-carvao/60">{{ parcela.vencimento }}</p>
+                      </div>
+                    </div>
+                    <span class="text-[11px] font-medium text-carvao">{{ parcela.valor }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FAIXA DE DIFERENCIAIS ========== -->
+  <section id="funcionalidades" class="mx-auto max-w-7xl scroll-mt-24 px-5 sm:px-8" aria-label="Funcionalidades">
+    <div class="cartao grid gap-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-0 lg:divide-x lg:divide-bege/50">
+      @for (item of diferenciais; track item.titulo) {
+        <article class="flex items-start gap-3 lg:px-5 lg:first:pl-0 lg:last:pr-0">
+          <svg class="mt-0.5 h-8 w-8 shrink-0 text-carvao" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true">
+            @for (d of item.caminhos; track d) {
+              <path [attr.d]="d" />
+            }
+          </svg>
+          <div>
+            <h2 class="font-texto text-[15px] font-medium text-carvao">{{ item.titulo }}</h2>
+            <p class="mt-1 text-sm text-carvao/70">{{ item.texto }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- ========== TUDO O QUE VOCÊ PRECISA ========== -->
+  <section id="sobre" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-8">
+    <h2 class="font-titulo text-3xl text-carvao sm:text-4xl">
+      Tudo o que você precisa<br />
+      para um planejamento <em class="italic">perfeito</em>
+    </h2>
+    <p class="mt-3 text-carvao/80">Transforme cada detalhe em uma experiência inesquecível.</p>
+    <div class="mt-3 h-px w-24 bg-dourado/60"></div>
+
+    <div class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <article class="cartao flex flex-col justify-end">
+        <svg class="h-7 w-7 text-carvao" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-10A2.5 2.5 0 0 1 6 5z"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <h3 class="mt-4 text-xl text-carvao">Organização completa</h3>
+        <p class="mt-2 text-sm text-carvao/70">Centralize todas as informações do seu casamento em um só lugar.</p>
+      </article>
+
+      <div class="min-h-64 overflow-hidden rounded-2xl bg-areia">
+        <img src="card-landing-1.png" alt="" class="h-full w-full object-cover object-center opacity-90" />
+      </div>
+
+      <article class="cartao flex flex-col justify-end">
+        <svg class="h-7 w-7 text-carvao" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>
+        <h3 class="mt-4 text-xl text-carvao">Decisões mais fáceis</h3>
+        <p class="mt-2 text-sm text-carvao/70">Veja quanto já está comprometido e planeje com segurança.</p>
+      </article>
+
+      <div class="min-h-64 overflow-hidden rounded-2xl bg-areia">
+        <img src="card-landing-2.png" alt="" class="h-full w-full object-cover object-center opacity-90" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PLANOS ========== -->
+  <section id="planos" class="mx-auto max-w-5xl scroll-mt-24 px-5 pb-20 sm:px-8">
+    <div class="text-center">
+      <h2 class="font-titulo text-3xl text-carvao sm:text-4xl">Comece de graça, cresça quando precisar</h2>
+      <p class="mt-3 text-carvao/80">Dois planos simples, sem surpresas.</p>
+    </div>
+
+    <div class="mt-10 grid gap-5 md:grid-cols-2">
+      <article class="cartao flex flex-col p-8!">
+        <h3 class="font-titulo text-2xl text-carvao">Gratuito</h3>
+        <p class="mt-2 text-3xl font-semibold text-carvao">R$ 0<span class="text-base font-normal text-carvao/60"> /mês</span></p>
+        <ul class="mt-6 space-y-2.5 text-sm text-carvao">
+          @for (beneficio of beneficiosGratuito; track beneficio) {
+            <li class="flex items-center gap-2.5">
+              <svg class="h-4 w-4 shrink-0 text-[#8F9A7E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+              {{ beneficio }}
+            </li>
+          }
+        </ul>
+        <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="mt-8 rounded-full border border-dourado px-6 py-3 text-center text-sm font-medium text-dourado transition hover:bg-dourado/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+          Criar conta grátis
+        </a>
+      </article>
+
+      <article class="relative flex flex-col overflow-hidden rounded-3xl bg-linear-to-br from-[#C9A05A] via-dourado to-[#9C7330] p-8 text-white shadow-[0_20px_50px_-20px_rgba(187,139,68,0.8)]">
+        <div class="flex items-center gap-2">
+          <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 8 4.5 4 4-6 4 6 4.5-4-1.5 10h-14z"/></svg>
+          <h3 class="font-titulo text-2xl">Premium</h3>
+        </div>
+        <p class="mt-2 text-3xl font-semibold">{{ precoPremium }}<span class="text-base font-normal text-white/80"> /mês</span></p>
+        <ul class="mt-6 space-y-2.5 text-sm">
+          @for (beneficio of beneficiosPremium; track beneficio) {
+            <li class="flex items-center gap-2.5">
+              <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+              {{ beneficio }}
+            </li>
+          }
+        </ul>
+        <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="mt-auto rounded-full bg-white px-6 py-3 text-center text-sm font-medium text-[#8A6A1E] transition hover:bg-creme focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
+          Começar e assinar depois
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <!-- ========== PERGUNTAS FREQUENTES ========== -->
+  <section id="faq" class="mx-auto max-w-3xl scroll-mt-24 px-5 pb-20 sm:px-8">
+    <h2 class="text-center font-titulo text-3xl text-carvao sm:text-4xl">Perguntas frequentes</h2>
+
+    <div class="mt-8 space-y-3">
+      @for (item of perguntas; track item.pergunta) {
+        <details class="cartao group p-5!">
+          <summary class="flex list-none items-center justify-between gap-4 text-[15px] font-medium text-carvao focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 [&::-webkit-details-marker]:hidden">
+            {{ item.pergunta }}
+            <svg class="h-4 w-4 shrink-0 text-greige transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <p class="mt-3 text-sm text-carvao/75">{{ item.resposta }}</p>
+        </details>
+      }
+    </div>
+  </section>
+
+  <!-- ========== CHAMADA FINAL ========== -->
+  <section class="mx-auto max-w-4xl px-5 pb-20 text-center sm:px-8">
+    <h2 class="font-titulo text-3xl text-carvao sm:text-4xl">Pronto para organizar o <em class="italic">grande dia</em>?</h2>
+    <a routerLink="/entrar" [queryParams]="{ aba: 'cadastrar' }" class="mt-8 inline-flex items-center gap-2 rounded-full bg-dourado px-8 py-4 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+      Criar minha conta
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </section>
+
+  <!-- ========== RODAPÉ ========== -->
+  <footer class="border-t border-bege/40 bg-areia/40">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-8 text-center sm:px-8 md:flex-row md:text-left">
+      <img src="logo.png" alt="Vowly Planner" class="h-9 w-auto" />
+      <p class="text-xs text-carvao/60">
+        © {{ anoAtual }} Vowly Planner. Projeto acadêmico: empresa, dados e cobrança fictícios.
+      </p>
+    </div>
+  </footer>
+</div>
