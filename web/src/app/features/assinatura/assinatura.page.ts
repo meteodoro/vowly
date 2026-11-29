@@ -5,11 +5,13 @@ import { AssinaturaService } from '../../core/assinatura/assinatura.service';
 import { planosDisponiveis } from '../../core/assinatura/planos';
 import { formatarData } from '../../core/despesas/parcelas.util';
 import { Assinatura, Plano } from '../../core/models/assinatura.model';
+import { PixModal } from './pix.modal';
 
 // Escolha do plano e situação da assinatura.
 @Component({
   selector: 'app-assinatura',
   standalone: true,
+  imports: [PixModal],
   templateUrl: './assinatura.page.html',
 })
 export class AssinaturaPage {
@@ -22,6 +24,7 @@ export class AssinaturaPage {
   protected readonly erro = signal<string | null>(null);
   protected readonly sucesso = signal<string | null>(null);
   protected readonly confirmandoCancelamento = signal(false);
+  protected readonly pixAberto = signal(false);
 
   /** Uso do limite de despesas; null quando o plano é ilimitado. */
   protected readonly uso = computed(() => {
@@ -50,10 +53,24 @@ export class AssinaturaPage {
     return iso ? formatarData(iso) : '';
   }
 
-  protected fazerUpgrade(): void {
+  /** Abre a janela de pagamento por Pix (simulada). */
+  protected abrirPix(): void {
+    if (this.processando()) return;
+    this.erro.set(null);
+    this.sucesso.set(null);
+    this.pixAberto.set(true);
+  }
+
+  protected fecharPix(): void {
+    if (this.processando()) return;
+    this.pixAberto.set(false);
+  }
+
+  /** "Já paguei (simulado)": ativa o Premium pelo mesmo endpoint de upgrade. */
+  protected confirmarPix(): void {
     this.executar(
       this.assinaturaService.fazerUpgrade(),
-      'Plano Premium ativado! Agora você pode cadastrar despesas sem limite.',
+      'Pagamento confirmado! Plano Premium ativado: agora você pode cadastrar despesas sem limite.',
     );
   }
 
@@ -87,10 +104,12 @@ export class AssinaturaPage {
       next: (assinatura) => {
         this.assinatura.set(assinatura);
         this.confirmandoCancelamento.set(false);
+        this.pixAberto.set(false);
         this.sucesso.set(mensagem);
       },
       error: (erro: unknown) => {
         this.confirmandoCancelamento.set(false);
+        this.pixAberto.set(false);
         this.erro.set(mensagemDeErro(erro));
       },
     });

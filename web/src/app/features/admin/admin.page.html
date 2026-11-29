@@ -1,0 +1,197 @@
+﻿<div class="min-h-screen p-3 sm:p-4 lg:p-6">
+  <main class="relative isolate overflow-hidden rounded-[28px] bg-linear-to-br from-white/60 to-creme/80 p-5 shadow-[0_20px_60px_-25px_rgba(120,90,50,0.3)] sm:p-8">
+
+    <!-- Flores decorativas -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 overflow-hidden
+              [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
+         aria-hidden="true">
+      <img src="cabecalho.png" alt=""
+           class="absolute right-0 top-0 h-full w-full object-cover object-center opacity-70
+                [mask-image:linear-gradient(to_left,black_55%,transparent_95%)] lg:w-4/5" />
+    </div>
+
+    <!-- ========== CABEÇALHO ========== -->
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <img src="logo.png" alt="Vowly Planner" class="h-10 w-auto sm:h-12" />
+        <div>
+          <h1 class="font-titulo text-3xl text-carvao sm:text-4xl">Painel da empresa</h1>
+          <p class="mt-1 text-[15px] text-carvao/70">Receita, custos e lucro da Vowly Planner</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="rounded-full bg-areia px-3 py-1.5 text-xs text-carvao/80">Dados de demonstração</span>
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-bege text-sm font-medium text-carvao">{{ iniciais() }}</span>
+        <span class="hidden max-w-40 truncate text-[15px] text-carvao sm:block">{{ nome() }}</span>
+        <button type="button" (click)="auth.sair()" class="rounded-full border border-dourado px-4 py-2 text-sm text-dourado transition hover:bg-dourado hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+          Sair
+        </button>
+      </div>
+    </header>
+
+    @if (vm(); as v) {
+
+      <!-- ========== RESUMO DO MÊS ========== -->
+      <p class="mt-10 text-sm uppercase tracking-wide text-carvao/60">Resumo de {{ v.mesAtual }}</p>
+
+      <section class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Resumo do mês">
+
+        <article class="cartao p-3.5! sm:p-6!">
+          <svg class="hidden h-7 w-7 text-carvao sm:block" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.2c1.8.6 3 2.2 3 4.8"/></svg>
+          <p class="text-[13px] text-carvao/80 sm:mt-3 sm:text-[15px]">Assinantes Premium</p>
+          <p class="mt-1 text-[17px] font-semibold text-carvao sm:text-[26px]">{{ v.assinantes }}</p>
+          @if (v.variacao) {
+            <p class="mt-1.5 text-xs text-carvao/70 sm:text-sm">{{ v.variacao }}</p>
+          }
+        </article>
+
+        <article class="cartao p-3.5! sm:p-6!">
+          <svg class="hidden h-7 w-7 text-carvao sm:block" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12" rx="2.5"/><path d="M7 7V5.5A1.5 1.5 0 0 1 8.5 4h5A1.5 1.5 0 0 1 15 5.5V7"/><path d="M15 13h5.5"/></svg>
+          <p class="text-[13px] text-carvao/80 sm:mt-3 sm:text-[15px]">Receita do mês</p>
+          <p class="mt-1 text-[17px] font-semibold text-carvao sm:text-[26px]">{{ moeda(v.receita) }}</p>
+          <p class="mt-1.5 text-xs text-carvao/70 sm:text-sm">{{ v.assinantes }} × {{ moeda(v.precoPremium) }}</p>
+        </article>
+
+        <article class="cartao p-3.5! sm:p-6!">
+          <svg class="hidden h-7 w-7 text-carvao sm:block" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M7 14.5h3"/></svg>
+          <p class="text-[13px] text-carvao/80 sm:mt-3 sm:text-[15px]">Custos do mês</p>
+          <p class="mt-1 text-[17px] font-semibold text-carvao sm:text-[26px]">{{ moeda(v.custos) }}</p>
+          <p class="mt-1.5 text-xs text-carvao/70 sm:text-sm">Custos fixos</p>
+        </article>
+
+        <article class="cartao p-3.5! sm:p-6!">
+          <svg class="hidden h-7 w-7 text-carvao sm:block" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.6 2.6 4.6-5.3"/></svg>
+          <p class="text-[13px] text-carvao/80 sm:mt-3 sm:text-[15px]">Lucro do mês</p>
+          <p class="mt-1 text-[17px] font-semibold sm:text-[26px]" [class]="v.lucro >= 0 ? 'text-[#6F7C5C]' : 'text-[#C0746B]'">{{ moeda(v.lucro) }}</p>
+          <p class="mt-1.5 text-xs text-carvao/70 sm:text-sm">Margem de {{ v.margem }}%</p>
+        </article>
+      </section>
+
+      <!-- ========== GRÁFICO + PONTO DE EQUILÍBRIO ========== -->
+      <section class="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+
+        <article class="cartao">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="font-titulo text-2xl text-carvao">Receita e custos por mês</h2>
+            <ul class="flex items-center gap-4 text-xs text-carvao/70">
+              <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-dourado"></span>Receita</li>
+              <li class="flex items-center gap-2"><span class="w-4 border-t-2 border-dashed border-[#D98F86]"></span>Custos fixos</li>
+            </ul>
+          </div>
+
+          <div class="mt-4 overflow-x-auto">
+            <svg [attr.viewBox]="'0 0 ' + v.grafico.largura + ' ' + v.grafico.altura" class="h-auto w-full min-w-[520px]" role="img" [attr.aria-label]="v.grafico.descricao">
+
+              @for (marca of v.grafico.marcas; track marca.rotulo) {
+                <line [attr.x1]="v.grafico.xInicio" [attr.x2]="v.grafico.xFim" [attr.y1]="marca.y" [attr.y2]="marca.y" stroke="#EDE6DD" stroke-width="1" />
+                <text [attr.x]="v.grafico.xInicio - 8" [attr.y]="marca.y + 4" text-anchor="end" font-size="11" fill="#A89B83">{{ marca.rotulo }}</text>
+              }
+
+              @for (barra of v.grafico.barras; track barra.rotulo) {
+                <rect [attr.x]="barra.x" [attr.y]="barra.y" [attr.width]="barra.largura" [attr.height]="barra.altura" rx="6" fill="#B88B44" />
+                <text [attr.x]="barra.centro" [attr.y]="barra.y - 6" text-anchor="middle" font-size="11" fill="#4A4744">{{ barra.valor }}</text>
+                <text [attr.x]="barra.centro" [attr.y]="v.grafico.yRotulo" text-anchor="middle" font-size="12" fill="#4A4744">{{ barra.rotulo }}</text>
+              }
+
+              <line [attr.x1]="v.grafico.xInicio" [attr.x2]="v.grafico.xFim" [attr.y1]="v.grafico.yCustos" [attr.y2]="v.grafico.yCustos" stroke="#D98F86" stroke-width="1.5" stroke-dasharray="6 5" />
+              <text [attr.x]="v.grafico.xInicio + 4" [attr.y]="v.grafico.yCustos - 5" font-size="10" fill="#C0746B">Custos {{ moeda(v.custosTotal) }}</text>
+            </svg>
+          </div>
+        </article>
+
+        <article class="cartao flex flex-col">
+          <h2 class="font-titulo text-2xl text-carvao">Ponto de equilíbrio</h2>
+          <p class="mt-1 text-sm text-carvao/70">Assinantes necessários para cobrir os custos do mês.</p>
+
+          <p class="mt-5 font-titulo text-5xl text-carvao">
+            {{ v.pontoEquilibrio }}
+            <span class="font-texto text-lg text-carvao/70">assinantes</span>
+          </p>
+          <p class="mt-2 text-sm text-carvao/70">
+            {{ moeda(v.custosTotal) }} ÷ {{ moeda(v.precoPremium) }} = {{ v.divisao }}, arredondado para cima.
+          </p>
+
+          <div class="relative mt-8 h-3 rounded-full bg-bege/40">
+            <div class="h-full rounded-full bg-linear-to-r from-[#B88B44] to-[#D9B98A]" [style.width.%]="v.barraPreenchida"></div>
+            <div class="absolute -top-1.5 h-6 w-0.5 bg-carvao" [style.left.%]="v.barraMarcador"></div>
+            <span class="absolute top-6 -translate-x-1/2 whitespace-nowrap text-[11px] text-carvao/70" [style.left.%]="v.barraMarcador">Equilíbrio ({{ v.pontoEquilibrio }})</span>
+          </div>
+
+          <p class="mt-auto pt-10 text-sm text-carvao">
+            @if (v.acimaDoEquilibrio) {
+              Hoje são {{ v.assinantes }} assinantes, <strong class="font-medium">{{ v.vezes }}×</strong> o necessário para empatar.
+            } @else {
+              Hoje são {{ v.assinantes }} assinantes. Faltam <strong class="font-medium">{{ v.faltam }}</strong> para empatar.
+            }
+          </p>
+        </article>
+      </section>
+
+      <!-- ========== TABELA + CUSTOS FIXOS ========== -->
+      <section class="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+
+        <article class="cartao">
+          <h2 class="font-titulo text-2xl text-carvao">Resultado mensal</h2>
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full min-w-[480px] text-left text-[15px] text-carvao">
+              <thead>
+              <tr class="border-b border-bege/60 text-sm text-carvao/70">
+                <th scope="col" class="pb-3 font-normal">Mês</th>
+                <th scope="col" class="pb-3 text-right font-normal">Assinantes</th>
+                <th scope="col" class="pb-3 text-right font-normal">Receita</th>
+                <th scope="col" class="pb-3 text-right font-normal">Custos</th>
+                <th scope="col" class="pb-3 text-right font-normal">Lucro</th>
+                <th scope="col" class="pb-3 text-right font-normal">Situação</th>
+              </tr>
+              </thead>
+              <tbody>
+                @for (linha of v.tabela; track linha.rotulo) {
+                  <tr class="border-b border-bege/30 last:border-0">
+                    <td class="py-3">{{ linha.rotulo }}</td>
+                    <td class="py-3 text-right">{{ linha.assinantes }}</td>
+                    <td class="py-3 text-right">{{ moeda(linha.receita) }}</td>
+                    <td class="py-3 text-right">{{ moeda(linha.custos) }}</td>
+                    <td class="py-3 text-right font-medium">{{ moeda(linha.lucro) }}</td>
+                    <td class="py-3 text-right">
+                      <span class="rounded-full px-3 py-1 text-xs"
+                            [class]="linha.positivo ? 'bg-pago/25 text-[#6F7C5C]' : 'bg-atrasado/25 text-[#C0746B]'">
+                        {{ linha.positivo ? 'Lucro' : 'Prejuízo' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="cartao">
+          <h2 class="font-titulo text-2xl text-carvao">Custos fixos mensais</h2>
+          <ul class="mt-5 space-y-5">
+            @for (custo of v.custosFixos; track custo.nome) {
+              <li>
+                <div class="flex items-start justify-between gap-3 text-[15px] text-carvao">
+                  <span>{{ custo.nome }}</span>
+                  <span class="shrink-0 font-medium">{{ moeda(custo.valor) }}</span>
+                </div>
+                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-bege/40">
+                  <div class="h-full rounded-full bg-greige" [style.width.%]="custo.pct"></div>
+                </div>
+              </li>
+            }
+          </ul>
+          <div class="mt-6 flex items-center justify-between border-t border-bege/60 pt-4 text-[15px] text-carvao">
+            <span>Total</span>
+            <span class="font-semibold">{{ moeda(v.custosTotal) }}</span>
+          </div>
+        </article>
+      </section>
+
+      <p class="mt-6 flex items-start gap-2 text-xs text-carvao/60">
+        <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+        Este painel mostra apenas números da empresa. Os dados dos casamentos dos usuários não ficam disponíveis para o perfil Admin.
+      </p>
+    }
+  </main>
+</div>

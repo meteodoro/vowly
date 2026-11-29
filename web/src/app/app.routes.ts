@@ -2,9 +2,6 @@ import { Routes } from '@angular/router';
 import { perfilGuard, visitanteGuard } from './core/auth/auth.guard';
 import { casamentoGuard, semCasamentoGuard } from './core/casamento/casamento.guard';
 
-const placeholder = () =>
-  import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage);
-
 export const routes: Routes = [
   {
     path: 'entrar',
@@ -87,8 +84,7 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [perfilGuard('Admin')],
-    data: { titulo: 'Painel Admin' },
-    loadComponent: placeholder,
+    loadComponent: () => import('./features/admin/admin.page').then((m) => m.AdminPage),
   },
 
   { path: '**', redirectTo: '' },

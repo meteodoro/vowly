@@ -1,0 +1,48 @@
+﻿<div class="fixed inset-0 z-50 flex items-center justify-center p-4" (keydown)="prenderFoco($event)">
+
+  <!-- Clicar fora fecha -->
+  <button type="button" (click)="cancelar.emit()" aria-label="Fechar" tabindex="-1"
+          class="absolute inset-0 h-full w-full cursor-default bg-carvao/40 backdrop-blur-[2px]"></button>
+
+  <div #painel role="dialog" aria-modal="true" aria-labelledby="titulo-pix"
+       class="animate-aparecer motion-reduce:animate-none relative max-h-full w-full max-w-md overflow-y-auto rounded-[28px] bg-creme p-6 shadow-[0_30px_80px_-20px_rgba(120,90,50,0.35)] sm:p-8">
+
+    <h2 id="titulo-pix" class="font-titulo text-3xl text-carvao">Pagar com Pix</h2>
+    <p class="mt-1 text-[15px] text-carvao/80">Plano Premium · {{ moeda(valor()) }}/mês</p>
+
+    <div class="mt-6 grid place-items-center">
+      <div class="rounded-2xl border border-bege/60 bg-white p-3">
+        <svg [attr.viewBox]="'0 0 ' + tamanho + ' ' + tamanho" class="h-48 w-48" role="img"
+             aria-label="QR code de demonstração, não é um pagamento real" shape-rendering="crispEdges">
+          <rect [attr.width]="tamanho" [attr.height]="tamanho" fill="#fff" />
+          <path [attr.d]="qr" fill="#4A4744" />
+        </svg>
+      </div>
+    </div>
+
+    <p class="mt-6 text-sm text-carvao/80">Ou use o código Pix copia e cola:</p>
+    <div class="mt-2 flex items-center gap-2 rounded-xl border border-bege/70 bg-white/60 py-2 pl-4 pr-2">
+      <p class="min-w-0 flex-1 break-all text-[13px] text-carvao">{{ codigo() }}</p>
+      <button type="button" (click)="copiar()"
+              class="shrink-0 rounded-full border border-dourado px-4 py-2 text-sm text-dourado transition hover:bg-dourado hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+        {{ copiado() ? 'Copiado!' : 'Copiar' }}
+      </button>
+    </div>
+
+    <p class="mt-5 flex items-start gap-2 text-xs text-carvao/60">
+      <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.5"/></svg>
+      Ambiente de demonstração: nenhum pagamento é processado e nenhum dado financeiro é coletado.
+    </p>
+
+    <div class="mt-6 flex items-center justify-end gap-3">
+      <button type="button" (click)="cancelar.emit()" [disabled]="processando()"
+              class="rounded-full border border-bege bg-creme px-5 py-3 text-sm text-carvao transition hover:bg-areia focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
+        Voltar
+      </button>
+      <button #botaoConfirmar type="button" (click)="confirmar.emit()" [disabled]="processando()"
+              class="rounded-full bg-dourado px-6 py-3 text-sm font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
+        {{ processando() ? 'Confirmando pagamento...' : 'Já paguei (simulado)' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -109,7 +109,7 @@
               }
             }
           } @else if (plano.id === 'premium') {
-            <button type="button" (click)="fazerUpgrade()" [disabled]="processando() || carregando()"
+            <button type="button" (click)="abrirPix()" [disabled]="processando() || carregando()"
                     class="w-full rounded-full bg-dourado px-6 py-3.5 text-[16px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
               {{ processando() ? 'Processando...' : 'Fazer upgrade' }}
             </button>
@@ -121,4 +121,13 @@
       </article>
     }
   </section>
+
+  @if (pixAberto()) {
+    <app-pix-modal
+      [valor]="assinatura()?.precoPremium ?? 19.9"
+      [processando]="processando()"
+      (cancelar)="fecharPix()"
+      (confirmar)="confirmarPix()"
+    />
+  }
 </div>
