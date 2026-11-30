@@ -38,6 +38,8 @@ using Vowly.Api.Services.Contas;
 using Vowly.Api.Services.Documentos;
 using Vowly.Api.Services.Fornecedores;
 using Vowly.Api.Services.Tarefas;
+using Vowly.Api.Repositories.Convidados;
+using Vowly.Api.Services.Convidados;
 
 
 namespace Vowly.Api;
@@ -106,6 +108,8 @@ public class Program
         builder.Services.AddScoped<ICobrancaRepository, CobrancaRepository>();
         builder.Services.AddScoped<IContaRepository, ContaRepository>(); 
         builder.Services.AddScoped<IDocumentoFornecedorRepository, DocumentoFornecedorRepository>();
+        builder.Services.AddScoped<IConvidadoRepository, ConvidadoRepository>();
+
 
 
         // Services
@@ -125,6 +129,7 @@ public class Program
         builder.Services.AddScoped<ITarefaRepository, TarefaRepository>();
         builder.Services.AddScoped<ITarefaService, TarefaService>();
         builder.Services.AddScoped<IDocumentoService, DocumentoService>();
+        builder.Services.AddScoped<IConvidadoService, ConvidadoService>();
 
         
         builder.Services.Configure<ForwardedHeadersOptions>(o =>

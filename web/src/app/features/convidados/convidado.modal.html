@@ -1,0 +1,92 @@
+﻿<div class="fixed inset-0 z-50 flex items-center justify-center p-4" (keydown)="prenderFoco($event)">
+
+  <!-- Clicar fora fecha -->
+  <button type="button" (click)="cancelar.emit()" aria-label="Fechar" tabindex="-1"
+          class="absolute inset-0 h-full w-full cursor-default bg-carvao/40 backdrop-blur-[2px]"></button>
+
+  <div #painel role="dialog" aria-modal="true" aria-labelledby="titulo-convidado"
+       class="animate-aparecer motion-reduce:animate-none relative max-h-full w-full max-w-md overflow-y-auto rounded-[28px] bg-creme p-6 shadow-[0_30px_80px_-20px_rgba(120,90,50,0.35)] sm:p-8">
+
+    <h2 id="titulo-convidado" class="font-titulo text-3xl text-carvao">
+      {{ convidado() ? 'Editar convidado' : 'Novo convidado' }}
+    </h2>
+
+    <form (submit)="enviar($event)" class="mt-6 space-y-4" novalidate>
+
+      <label class="block">
+        <span class="text-sm text-carvao/80">Nome</span>
+        <input #campoNome type="text" maxlength="80" placeholder="Nome do convidado"
+               [value]="nome()" (input)="nome.set(valor($event))"
+               class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none transition focus:ring-2 focus:ring-dourado/20" />
+      </label>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="text-sm text-carvao/80">Grupo</span>
+          <select [value]="grupo()" (change)="grupo.set($any(valor($event)))"
+                  class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none transition focus:ring-2 focus:ring-dourado/20">
+            @for (opcao of grupos; track opcao.valor) {
+              <option [value]="opcao.valor" [selected]="opcao.valor === grupo()">{{ opcao.rotulo }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="text-sm text-carvao/80">Acompanhantes</span>
+          <input type="number" min="0" max="10" step="1" inputmode="numeric"
+                 [value]="acompanhantes()" (input)="mudarAcompanhantes(valor($event))"
+                 class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none transition focus:ring-2 focus:ring-dourado/20" />
+        </label>
+      </div>
+
+      <label class="block">
+        <span class="text-sm text-carvao/80">Situação do convite</span>
+        <select [value]="status()" (change)="status.set($any(valor($event)))"
+                class="mt-1.5 w-full rounded-xl border border-bege/70 bg-white/50 px-4 py-3 text-[15px] text-carvao outline-none transition focus:ring-2 focus:ring-dourado/20">
+          @for (opcao of statusOpcoes; track opcao.valor) {
+            <option [value]="opcao.valor" [selected]="opcao.valor === status()">{{ opcao.rotulo }}</option>
+          }
+        </select>
+      </label>
+
+      @if (problema() || erro()) {
+        <p class="text-sm text-atrasado" role="alert">{{ problema() || erro() }}</p>
+      }
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div>
+          @if (convidado()) {
+            @if (confirmandoExclusao()) {
+              <span class="flex items-center gap-2">
+                <button type="button" (click)="excluir.emit()" [disabled]="salvando()"
+                        class="rounded-full bg-[#D98F86] px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50">
+                  Confirmar exclusão
+                </button>
+                <button type="button" (click)="confirmandoExclusao.set(false)" [disabled]="salvando()"
+                        class="text-sm text-carvao/70 underline underline-offset-2">
+                  Voltar
+                </button>
+              </span>
+            } @else {
+              <button type="button" (click)="confirmandoExclusao.set(true)" [disabled]="salvando()"
+                      class="text-sm text-[#A8564C] underline underline-offset-2 transition hover:opacity-80 disabled:opacity-50">
+                Excluir convidado
+              </button>
+            }
+          }
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" (click)="cancelar.emit()" [disabled]="salvando()"
+                  class="rounded-full border border-bege bg-creme px-5 py-3 text-sm text-carvao transition hover:bg-areia focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="salvando()"
+                  class="rounded-full bg-[#A98255] px-6 py-3 text-sm font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:bg-[#8D704F] focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:opacity-50">
+            {{ salvando() ? 'Salvando...' : 'Salvar' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

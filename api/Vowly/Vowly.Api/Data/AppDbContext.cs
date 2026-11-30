@@ -21,6 +21,7 @@ public class AppDbContext : IdentityDbContext<Usuario>
     public DbSet<Assinatura> Assinaturas { get; set; }
     public DbSet<Cobranca> Cobrancas { get; set; }
     public DbSet<DocumentoFornecedor> DocumentosFornecedor => Set<DocumentoFornecedor>();
+    public DbSet<Convidado> Convidados => Set<Convidado>();
 
     
     

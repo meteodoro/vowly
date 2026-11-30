@@ -324,6 +324,37 @@ namespace Vowly.Api.Migrations
                     b.ToTable("Compromissos");
                 });
 
+            modelBuilder.Entity("Vowly.Api.Models.Convidado", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Acompanhantes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CasamentoId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Grupo")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CasamentoId");
+
+                    b.ToTable("Convidados");
+                });
+
             modelBuilder.Entity("Vowly.Api.Models.Despesa", b =>
                 {
                     b.Property<int>("Id")
@@ -724,6 +755,17 @@ namespace Vowly.Api.Migrations
                 {
                     b.HasOne("Vowly.Api.Models.Casamento", "Casamento")
                         .WithMany("Compromissos")
+                        .HasForeignKey("CasamentoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Casamento");
+                });
+
+            modelBuilder.Entity("Vowly.Api.Models.Convidado", b =>
+                {
+                    b.HasOne("Vowly.Api.Models.Casamento", "Casamento")
+                        .WithMany()
                         .HasForeignKey("CasamentoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

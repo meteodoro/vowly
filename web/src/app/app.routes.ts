@@ -60,6 +60,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/agenda/agenda.page').then((m) => m.AgendaPage),
       },
       {
+        path: 'convidados',
+        loadComponent: () =>
+          import('./features/convidados/convidados.page').then((m) => m.ConvidadosPage),
+      },
+      {
         path: 'plano',
         loadComponent: () => import('./features/assinatura/assinatura.page').then((m) => m.AssinaturaPage),
       },
