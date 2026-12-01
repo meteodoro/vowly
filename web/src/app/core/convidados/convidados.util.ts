@@ -1,10 +1,10 @@
 ﻿import { Convidado, GrupoConvidado, StatusConvite } from '../models/convidado.model';
 
-export const GRUPOS: { valor: GrupoConvidado; rotulo: string }[] = [
-  { valor: 'Familia', rotulo: 'Família' },
-  { valor: 'Amigos', rotulo: 'Amigos' },
-  { valor: 'Trabalho', rotulo: 'Trabalho' },
-  { valor: 'Outros', rotulo: 'Outros' },
+export const GRUPOS: { valor: GrupoConvidado; rotulo: string; cor: string }[] = [
+  { valor: 'Familia', rotulo: 'Família', cor: '#A7B88F' },
+  { valor: 'Amigos', rotulo: 'Amigos', cor: '#D98F86' },
+  { valor: 'Trabalho', rotulo: 'Trabalho', cor: '#E0A858' },
+  { valor: 'Outros', rotulo: 'Outros', cor: '#A89B83' },
 ];
 
 export const STATUS: { valor: StatusConvite; rotulo: string; classe: string }[] = [
@@ -30,4 +30,15 @@ export function pessoasDoConvite(convidado: Convidado): number {
 /** Minúsculas e sem acento, para a busca por nome. */
 export function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+export function corDoGrupo(grupo: GrupoConvidado): string {
+  return GRUPOS.find((g) => g.valor === grupo)?.cor ?? '#A89B83';
+}
+
+/** Coluna "Confirmação" da tabela: Sim para quem confirmou, Não para quem recusou. */
+export function rotuloDaConfirmacao(status: StatusConvite): string {
+  if (status === 'Confirmado') return 'Sim';
+  if (status === 'Recusou') return 'Não';
+  return '—';
 }

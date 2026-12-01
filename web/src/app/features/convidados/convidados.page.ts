@@ -5,17 +5,22 @@ import {
   GRUPOS,
   STATUS,
   classeDoStatus,
+  corDoGrupo,
   normalizar,
   pessoasDoConvite,
+  rotuloDaConfirmacao,
   rotuloDoGrupo,
 } from '../../core/convidados/convidados.util';
 import { ConvidadosService } from '../../core/convidados/convidados.service';
 import { Convidado, DadosConvidado, GrupoConvidado, StatusConvite } from '../../core/models/convidado.model';
+import { iniciaisDoNome } from '../../core/perfil/perfil.util';
 import { ConvidadoModal } from './convidado.modal';
 
 type Filtro = 'todos' | StatusConvite;
 type FiltroGrupo = 'todos' | GrupoConvidado;
 
+/** Quantos convidados aparecem por página da tabela. */
+const POR_PAGINA = 6;
 const percentual = (parte: number, total: number): number => (total === 0 ? 0 : Math.round((parte / total) * 100));
 
 // Lista de convidados: quem já foi convidado, quem confirmou presença e quem recusou.
@@ -30,8 +35,10 @@ export class ConvidadosPage {
 
   protected readonly statusOpcoes = STATUS;
   protected readonly rotuloDoGrupo = rotuloDoGrupo;
+  protected readonly corDoGrupo = corDoGrupo;
   protected readonly classeDoStatus = classeDoStatus;
-  protected readonly pessoasDoConvite = pessoasDoConvite;
+  protected readonly rotuloDaConfirmacao = rotuloDaConfirmacao;
+  protected readonly iniciais = iniciaisDoNome;
 
   protected readonly convidados = signal<Convidado[]>([]);
   protected readonly carregando = signal(true);
@@ -41,6 +48,7 @@ export class ConvidadosPage {
   protected readonly filtro = signal<Filtro>('todos');
   protected readonly filtroGrupo = signal<FiltroGrupo>('todos');
   protected readonly busca = signal('');
+  protected readonly pagina = signal(1);
 
   protected readonly modalAberto = signal(false);
   protected readonly emEdicao = signal<Convidado | null>(null);
@@ -53,28 +61,27 @@ export class ConvidadosPage {
 
     const enviados = lista.filter((c) => c.status !== 'NaoConvidado');
     const confirmados = lista.filter((c) => c.status === 'Confirmado');
-    const aguardando = lista.filter((c) => c.status === 'Convidado');
-    const recusaram = lista.filter((c) => c.status === 'Recusou');
     const totalPessoas = pessoas(lista);
+    const enviadosPct = percentual(enviados.length, lista.length);
 
     return {
       convites: lista.length,
       totalPessoas,
       enviados: enviados.length,
-      enviadosPct: percentual(enviados.length, lista.length),
+      enviadosPct,
+      faltam: lista.length - enviados.length,
+      faltamPct: lista.length === 0 ? 0 : 100 - enviadosPct,
       confirmadosPessoas: pessoas(confirmados),
       confirmadosPct: percentual(pessoas(confirmados), totalPessoas),
-      aguardandoPessoas: pessoas(aguardando),
-      aguardandoConvites: aguardando.length,
-      recusaram: recusaram.length,
     };
   });
 
+  /** Opções do seletor de status (com a quantidade de cada um). */
   protected readonly filtros = computed<{ valor: Filtro; rotulo: string }[]>(() => {
     const lista = this.convidados();
     const contar = (status: StatusConvite) => lista.filter((c) => c.status === status).length;
     return [
-      { valor: 'todos', rotulo: `Todos (${lista.length})` },
+      { valor: 'todos', rotulo: 'Todos os status' },
       { valor: 'NaoConvidado', rotulo: `Não convidados (${contar('NaoConvidado')})` },
       { valor: 'Convidado', rotulo: `Aguardando (${contar('Convidado')})` },
       { valor: 'Confirmado', rotulo: `Confirmados (${contar('Confirmado')})` },
@@ -82,16 +89,21 @@ export class ConvidadosPage {
     ];
   });
 
-  protected readonly filtrosGrupo = computed<{ valor: FiltroGrupo; rotulo: string }[]>(() => {
+  /** Itens da coluna "Grupos": o primeiro limpa o filtro, os outros filtram por grupo. */
+  protected readonly filtrosGrupo = computed<{ valor: FiltroGrupo; rotulo: string; total: number }[]>(() => {
     const lista = this.convidados();
-    const contar = (grupo: GrupoConvidado) => lista.filter((c) => c.grupo === grupo).length;
     return [
-      { valor: 'todos', rotulo: 'Todos os grupos' },
-      ...GRUPOS.map((g) => ({ valor: g.valor as FiltroGrupo, rotulo: `${g.rotulo} (${contar(g.valor)})` })),
+      { valor: 'todos', rotulo: 'Todos os grupos', total: lista.length },
+      ...GRUPOS.map((g) => ({
+        valor: g.valor as FiltroGrupo,
+        rotulo: g.rotulo,
+        total: lista.filter((c) => c.grupo === g.valor).length,
+      })),
     ];
   });
 
-  protected readonly visiveis = computed(() => {
+  /** Todos os convidados que passam pelos filtros e pela busca, em ordem alfabética. */
+  protected readonly filtrados = computed(() => {
     const filtro = this.filtro();
     const grupo = this.filtroGrupo();
     const termo = normalizar(this.busca().trim());
@@ -101,6 +113,41 @@ export class ConvidadosPage {
       .filter((c) => (grupo === 'todos' ? true : c.grupo === grupo))
       .filter((c) => termo === '' || normalizar(c.nome).includes(termo))
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  });
+
+  protected readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.filtrados().length / POR_PAGINA)));
+
+  /** Nunca passa da última página (por exemplo, depois de excluir o último da página). */
+  protected readonly paginaAtual = computed(() => Math.min(this.pagina(), this.totalPaginas()));
+
+  /** Só os convidados da página atual. */
+  protected readonly visiveis = computed(() => {
+    const inicio = (this.paginaAtual() - 1) * POR_PAGINA;
+    return this.filtrados().slice(inicio, inicio + POR_PAGINA);
+  });
+
+  /** "Mostrando 1–8 de 120 convidados". */
+  protected readonly faixa = computed(() => {
+    const total = this.filtrados().length;
+    if (total === 0) return { inicio: 0, fim: 0, total };
+    const inicio = (this.paginaAtual() - 1) * POR_PAGINA + 1;
+    return { inicio, fim: Math.min(total, inicio + POR_PAGINA - 1), total };
+  });
+
+  /** Números das páginas; null vira reticências. */
+  protected readonly paginas = computed<(number | null)[]>(() => {
+    const total = this.totalPaginas();
+    const atual = this.paginaAtual();
+    const numeros = [...new Set([1, total, atual - 1, atual, atual + 1])]
+      .filter((n) => n >= 1 && n <= total)
+      .sort((a, b) => a - b);
+
+    const resultado: (number | null)[] = [];
+    numeros.forEach((n, indice) => {
+      if (indice > 0 && n - numeros[indice - 1] > 1) resultado.push(null);
+      resultado.push(n);
+    });
+    return resultado;
   });
 
   constructor() {
@@ -117,11 +164,35 @@ export class ConvidadosPage {
     return (evento.target as HTMLInputElement).value;
   }
 
-  /** Troca a situação do convite direto na lista, sem abrir o formulário. */
+  protected escolherGrupo(grupo: FiltroGrupo): void {
+    this.filtroGrupo.set(grupo);
+    this.pagina.set(1);
+  }
+
+  protected escolherStatus(evento: Event): void {
+    this.filtro.set(this.valor(evento) as Filtro);
+    this.pagina.set(1);
+  }
+
+  protected buscar(evento: Event): void {
+    this.busca.set(this.valor(evento));
+    this.pagina.set(1);
+  }
+
+  protected irParaPagina(numero: number): void {
+    this.pagina.set(Math.min(Math.max(1, numero), this.totalPaginas()));
+  }
+
+  /** Troca a situação do convite direto na tabela, sem abrir o formulário. */
   protected mudarStatus(convidado: Convidado, evento: Event): void {
-    if (this.processando() !== null) return;
-    const status = (evento.target as HTMLSelectElement).value as StatusConvite;
+    const select = evento.target as HTMLSelectElement;
+    const status = select.value as StatusConvite;
     if (status === convidado.status) return;
+
+    if (this.processando() !== null) {
+      select.value = convidado.status;
+      return;
+    }
 
     this.processando.set(convidado.id);
     this.erro.set(null);
@@ -134,8 +205,7 @@ export class ConvidadosPage {
           this.convidados.update((lista) => lista.map((c) => (c.id === atualizado.id ? atualizado : c))),
         error: (erro: unknown) => {
           this.erro.set(mensagemDeErro(erro));
-          // Volta o seletor para a situação que está salva
-          this.convidados.update((lista) => [...lista]);
+          select.value = convidado.status; // volta para o que está salvo
         },
       });
   }

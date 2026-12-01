@@ -92,6 +92,13 @@ export class ParcelasPage {
     return { total: arredondar(total), pago: arredondar(pago), aPagar: arredondar(total - pago), atrasadas };
   });
 
+  protected readonly percentualPago = computed(() => {
+    const { total, pago } = this.resumo();
+    if (total <= 0) return 0;
+
+    return Math.round((pago / total) * 100);
+  });
+
   protected readonly visiveis = computed(() => {
     const dia = this.diaSelecionado();
     const filtro = this.filtroStatus();
@@ -188,11 +195,25 @@ export class ParcelasPage {
       : 'border-bege/40 bg-white/60';
   }
 
-  protected classeDia(iso: string): string {
-    if (iso === this.diaSelecionado()) return 'bg-dourado text-white';
-    if (iso === this.hoje) return 'bg-bege/60 text-carvao';
-    return 'text-carvao/80 hover:bg-areia';
+
+  protected classeDia(iso: string, quantidade: number): string {
+    const selecionado = iso === this.diaSelecionado();
+
+    if (selecionado) {
+      return 'border-[#A98255] bg-[#A98255] text-white shadow-sm';
+    }
+
+    if (quantidade > 0) {
+      return 'border-[#B58B57] bg-transparent text-carvao hover:bg-[#F5EFE6]';
+    }
+
+    if (iso === this.hoje) {
+      return 'border-bege/70 bg-bege/20 text-carvao hover:bg-areia';
+    }
+
+    return 'border-transparent bg-transparent text-carvao/75 hover:border-bege/70 hover:bg-areia';
   }
+
 
   protected classeFiltro(valor: FiltroStatus): string {
     return valor === this.filtroStatus()
@@ -215,4 +236,36 @@ export class ParcelasPage {
   protected moeda(valor: number): string {
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
   }
+
+
+  protected parcelasDoDia(iso: string): Parcela[] {
+    return this.doMes()
+      .filter((parcela) => parcela.vencimento === iso)
+      .sort((a, b) => a.id - b.id);
+  }
+
+  protected textoTooltipDia(iso: string): string {
+    const parcelas = this.parcelasDoDia(iso);
+
+    if (parcelas.length === 0) {
+      return 'Nenhum vencimento neste dia';
+    }
+
+    const detalhes = parcelas.map((parcela) =>
+      `${parcela.descricao} — ${this.moeda(parcela.valor)}`
+    );
+
+    const total = parcelas.reduce((soma, parcela) => soma + parcela.valor, 0);
+
+    return [
+      `${parcelas.length} ${parcelas.length === 1 ? 'vencimento' : 'vencimentos'}`,
+      ...detalhes,
+      `Total: ${this.moeda(total)}`,
+    ].join('\n');
+  }
+
+  protected formatarDiaSelecionado(iso: string): string {
+    return formatarData(iso);
+  }
+
 }

@@ -23,7 +23,62 @@
     </button>
   </header>
 
-  <section class="cartao mt-8">
+  <!-- ========== RESUMO DAS DESPESAS ========== -->
+  <section class="cartao mt-8" aria-label="Resumo das despesas">
+    <div class="grid gap-6 sm:grid-cols-3">
+
+      <div>
+        <p class="text-sm text-carvao/70">Total contratado</p>
+        <p class="mt-1 text-[24px] font-semibold text-carvao">
+          {{ carregando() ? 'Carregando...' : moeda(resumo().total) }}
+        </p>
+        <p class="mt-1 text-sm text-carvao/60">
+          {{ despesas().length }}
+          {{ despesas().length === 1 ? 'despesa cadastrada' : 'despesas cadastradas' }}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-sm text-carvao/70">Pago</p>
+        <p class="mt-1 text-[24px] font-semibold text-[#71805A]">
+          {{ moeda(resumo().pago) }}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-sm text-carvao/70">A pagar</p>
+        <p class="mt-1 text-[24px] font-semibold text-carvao">
+          {{ moeda(resumo().aPagar) }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Progresso de pagamento -->
+    @if (resumo().total > 0) {
+      <div class="mt-2 border-t border-bege/50 pt-4">
+        <div class="mb-2 flex items-center justify-between gap-3">
+          <span class="text-xs text-carvao/65">Progresso dos pagamentos</span>
+          <span class="text-xs font-medium tabular-nums text-carvao">
+          {{ percentualPago() }}%
+        </span>
+        </div>
+
+        <div
+          class="h-2 overflow-hidden rounded-full bg-areia/70"
+          role="progressbar"
+          [attr.aria-valuenow]="percentualPago()"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-label="Percentual do valor das despesas já pago">
+          <div
+            class="h-full rounded-full bg-[#A98255] transition-all duration-500"
+            [style.width.%]="percentualPago()">
+          </div>
+        </div>
+      </div>
+    }
+  </section>
+  <section class="cartao mt-4">
 
     <!-- ========== FILTROS ========== -->
     <div class="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap" role="group" aria-label="Filtros">

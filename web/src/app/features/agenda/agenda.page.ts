@@ -1,4 +1,4 @@
-﻿import {CommonModule, NgTemplateOutlet} from '@angular/common';
+﻿import { NgTemplateOutlet} from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { mensagemDeErro } from '../../core/api/erros.util';
@@ -236,10 +236,13 @@ export class AgendaPage {
     return hora ? `${dia} • ${hora}` : dia;
   }
 
-  protected classeDia(iso: string | null): string {
-    if (iso === this.diaSelecionado()) return 'bg-dourado text-white';
-    if (iso === this.hoje) return 'bg-bege/60 text-carvao';
-    return 'text-carvao/80 hover:bg-areia';
+  protected classeDia(celula: CelulaDia): string {
+    if (!celula.iso) return '';
+    if (celula.iso === this.diaSelecionado()) return 'border-dourado bg-dourado text-white';
+
+    const borda = celula.quantidade > 0 ? 'border-dourado' : 'border-transparent';
+    if (celula.iso === this.hoje) return `${borda} bg-bege/60 text-carvao`;
+    return `${borda} text-carvao/80 hover:bg-areia`;
   }
 
   protected classePonto(celula: CelulaDia): string {

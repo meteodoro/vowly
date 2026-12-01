@@ -12,6 +12,7 @@ import { LimitePlanoModal } from '../assinatura/limite-plano.modal';
 import { ConfirmarExclusaoModal } from '../compartilhado/confirmar-exclusao.modal';
 import { CategoriasService } from '../../core/categorias/categorias.service';
 import { DetalhesDespesaModal} from './detalhes-despesa.modal';
+import { ParcelasService } from '../../core/parcelas/parcelas.service';
 
 
 type FiltroTipo = 'todas' | 'parceladas' | 'avista';
@@ -54,6 +55,22 @@ export class DespesasPage {
   }));
 
   protected readonly despesas = signal<Despesa[]>([]);
+  private readonly parcelasService = inject(ParcelasService);
+  private readonly totalPago = signal(0);
+
+  protected readonly resumo = computed(() => {
+    const total = this.despesas().reduce((soma, d) => soma + d.valor, 0);
+    const pago = this.totalPago();
+
+    const arredondar = (valor: number) => Math.round(valor * 100) / 100;
+    return { total: arredondar(total), pago: arredondar(pago), aPagar: arredondar(total - pago) };
+  });
+
+  protected readonly percentualPago = computed(() => {
+    const { total, pago } = this.resumo();
+    return total <= 0 ? 0 : Math.round((pago / total) * 100);
+  });
+
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
 
@@ -104,6 +121,7 @@ export class DespesasPage {
     this.assinaturaService.obter().subscribe((a) => this.limiteDespesas.set(a.limiteDespesas));
     this.categoriasService.carregar();
     this.carregar();
+    this.carregarPago();
 
     // O botão "Nova despesa" do resumo chega aqui com ?nova=1 e já abre o modal.
     if (this.rota.snapshot.queryParamMap.has('nova')) {
@@ -175,6 +193,7 @@ export class DespesasPage {
           edicao ? lista.map((d) => (d.id === despesa.id ? despesa : d)) : [...lista, despesa],
         );
         this.modalAberto.set(false);
+        this.carregarPago();
         if (!edicao) this.pagina.set(1);
       },
       error: (erro: unknown) => this.erroModal.set(mensagemDeErro(erro)),
@@ -198,6 +217,7 @@ export class DespesasPage {
 
   protected confirmarExclusao(): void {
     const despesa = this.despesaParaExcluir();
+    this.carregarPago();
     if (!despesa) return;
 
     this.erroExclusao.set(null);
@@ -299,8 +319,15 @@ export class DespesasPage {
     if (despesa) this.pedirExclusao(despesa);
   }
 
-  /** Uma parcela foi paga ou desfeita dentro dos detalhes: recarrega a lista para atualizar o status. */
+  private carregarPago(): void {
+    this.parcelasService.listar().subscribe({
+      next: (parcelas) =>
+        this.totalPago.set(parcelas.filter((p) => p.paga).reduce((soma, p) => soma + p.valor, 0)),
+    });
+  }
+
   protected aoMudarPagamento(): void {
     this.carregar();
+    this.carregarPago();
   }
 }
