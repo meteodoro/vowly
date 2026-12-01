@@ -10,7 +10,7 @@ import { hojeIso } from '../../../core/parcelas/vencimentos.util';
 interface ItemMenu {
   rotulo: string;
   rota: string;
-  icone: 'inicio' | 'despesas' | 'parcelas' | 'agenda' | 'convidados' | 'tarefas' | 'fornecedores' | 'plano';
+  icone: 'inicio' | 'despesas' | 'parcelas' | 'agenda' | 'convidados' | 'tarefas' | 'fornecedores' | 'agente' | 'plano';
   exato?: boolean;
 }
 
@@ -34,6 +34,7 @@ export class Sidebar {
     { rotulo: 'Convidados', rota: '/convidados', icone: 'convidados' },
     { rotulo: 'Checklist', rota: '/tarefas', icone: 'tarefas' },
     { rotulo: 'Fornecedores', rota: '/fornecedores', icone: 'fornecedores' },
+    { rotulo: 'Agente de IA', rota: '/agente-ia', icone: 'agente' },
     { rotulo: 'Plano', rota: '/plano', icone: 'plano' },
   ];
 

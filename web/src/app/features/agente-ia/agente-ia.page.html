@@ -1,0 +1,167 @@
+﻿<div class="relative isolate p-6 sm:p-8">
+
+  <!-- Flores decorativas -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 overflow-hidden
+            [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
+       aria-hidden="true">
+    <img src="cabecalho.png" alt=""
+         class="absolute right-0 top-0 h-full w-full object-cover object-center opacity-70
+              [mask-image:linear-gradient(to_left,black_55%,transparent_95%)]
+              lg:w-4/5" />
+  </div>
+
+  <!-- ========== CABEÇALHO ========== -->
+  <header>
+    <h1 class="font-titulo text-4xl text-carvao sm:text-5xl">Agente de IA</h1>
+    <p class="mt-2 text-[16px] text-carvao/80">Conecte seu agente de IA para ajudar a gerenciar o seu casamento.</p>
+  </header>
+
+  <p class="mt-6 rounded-xl bg-[#E6C579]/25 px-4 py-3 text-sm text-[#8A6A1E]" role="note">
+    Tela de demonstração: a conexão abaixo é apenas ilustrativa e nenhum dado é compartilhado.
+  </p>
+
+  <div class="mt-4 grid items-start gap-4 lg:grid-cols-[1.2fr_1fr]">
+
+    <!-- ========== CONEXÃO ========== -->
+    <section class="cartao" aria-label="Conexão com o agente">
+
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="font-titulo text-xl text-carvao">Conectar agente</h2>
+          <p class="mt-1 text-sm text-carvao/70">
+            Seu agente passa a consultar e organizar o casamento por você, usando o protocolo MCP.
+          </p>
+        </div>
+
+        <span [class]="classeEstado()" class="whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium" role="status">
+          {{ rotuloEstado() }}
+        </span>
+      </div>
+
+      <!-- Escolha do agente -->
+      <p class="mt-6 text-sm font-medium text-carvao">Escolha seu agente</p>
+      <div class="mt-2 grid gap-2 sm:grid-cols-3" role="group" aria-label="Agente de IA">
+        @for (item of agentes; track item.id) {
+          <button
+            type="button"
+            (click)="escolherAgente(item.id)"
+            [attr.aria-pressed]="agenteId() === item.id"
+            [disabled]="estado() !== 'desconectado'"
+            [class]="agenteId() === item.id ? 'border-dourado bg-[#F1E7D8] text-carvao' : 'border-bege/70 bg-white/60 text-carvao/80 hover:bg-areia/60'"
+            class="rounded-2xl border p-3 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30 disabled:cursor-not-allowed disabled:opacity-60">
+            <span class="block text-[15px] font-medium">{{ item.nome }}</span>
+            <span class="mt-0.5 block text-xs text-carvao/70">{{ item.descricao }}</span>
+          </button>
+        }
+      </div>
+
+      <!-- Endereço ilustrativo -->
+      <label class="mt-5 block">
+        <span class="text-sm font-medium text-carvao">Endereço do servidor MCP</span>
+        <input type="text" readonly value="https://mcp.vowly.exemplo/seu-casamento"
+               class="mt-2 w-full rounded-xl border border-bege/70 bg-white/60 px-4 py-2.5 text-[14px] text-carvao/70 outline-none" />
+      </label>
+
+      <!-- Ação -->
+      <div class="mt-6">
+        @switch (estado()) {
+          @case ('desconectado') {
+            <button type="button" (click)="conectar()"
+                    class="flex items-center gap-2 rounded-full bg-[#A98255] px-6 py-3.5 text-[15px] font-medium text-white shadow-[0_10px_25px_-10px_rgba(187,139,68,0.8)] transition hover:bg-[#8D704F] focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H7a4 4 0 0 0 0 8h2M15 7h2a4 4 0 0 1 0 8h-2M8.5 11h7"/></svg>
+              Conectar {{ agente().nome }}
+            </button>
+          }
+          @case ('conectando') {
+            <button type="button" disabled
+                    class="flex items-center gap-2 rounded-full bg-[#A98255] px-6 py-3.5 text-[15px] font-medium text-white opacity-70">
+              <svg class="h-4 w-4 animate-spin motion-reduce:animate-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/></svg>
+              Autorizando...
+            </button>
+          }
+          @case ('conectado') {
+            <div class="flex flex-wrap items-center gap-3">
+              <p class="text-sm text-[#4F6038]">{{ agente().nome }} está conectado ao seu casamento.</p>
+              <button type="button" (click)="desconectar()"
+                      class="rounded-full border border-dourado px-5 py-2 text-sm font-medium text-dourado transition hover:bg-dourado hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+                Desconectar
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </section>
+
+    <!-- ========== O QUE O AGENTE PODE FAZER ========== -->
+    <section class="cartao" aria-label="O que o agente pode fazer">
+      <h2 class="font-titulo text-xl text-carvao">O que ele pode fazer</h2>
+      <p class="mt-1 text-sm text-carvao/70">Exemplos de pedidos que você poderá fazer ao seu agente:</p>
+
+      <ul class="mt-4 space-y-2">
+        @for (exemplo of exemplos; track exemplo) {
+          <li class="flex items-start gap-3 rounded-xl border border-bege/60 bg-white/50 px-3 py-2.5 text-[15px] text-carvao">
+            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#A98255]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+            {{ exemplo }}
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  @if (estado() === 'conectado') {
+    <div class="mt-4 grid items-start gap-4 lg:grid-cols-[1fr_1.2fr]">
+
+      <!-- ========== PERMISSÕES ========== -->
+      <section class="cartao" aria-label="Permissões do agente">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 class="font-titulo text-xl text-carvao">Permissões</h2>
+          <p class="text-sm text-carvao/70">{{ ativas() }} de {{ permissoes().length }} ativas</p>
+        </div>
+        <p class="mt-1 text-sm text-carvao/70">Escolha o que o agente pode acessar.</p>
+
+        <ul class="mt-3">
+          @for (permissao of permissoes(); track permissao.chave) {
+            <li class="flex items-center justify-between gap-4 border-t border-bege/40 py-3 first:border-t-0">
+              <div class="min-w-0">
+                <p class="text-[15px] font-medium text-carvao">{{ permissao.rotulo }}</p>
+                <p class="mt-0.5 text-sm text-carvao/70">{{ permissao.descricao }}</p>
+              </div>
+
+              <button type="button" role="switch"
+                      [attr.aria-checked]="permissao.ativa"
+                      [attr.aria-label]="'Permitir acesso a ' + permissao.rotulo"
+                      (click)="alternarPermissao(permissao.chave)"
+                      [class]="permissao.ativa ? 'bg-[#A98255]' : 'bg-bege'"
+                      class="relative h-6 w-11 shrink-0 rounded-full transition focus:outline-none focus-visible:ring-4 focus-visible:ring-dourado/30">
+                <span [class]="permissao.ativa ? 'translate-x-5' : 'translate-x-0.5'"
+                      class="absolute left-0 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <!-- ========== EXEMPLO DE CONVERSA ========== -->
+      <section class="cartao" aria-label="Exemplo de conversa">
+        <h2 class="font-titulo text-xl text-carvao">Exemplo de conversa</h2>
+        <p class="mt-1 text-sm text-carvao/70">Como seria pedir ajuda ao {{ agente().nome }} (conteúdo ilustrativo).</p>
+
+        <div class="mt-4 space-y-3">
+          <div class="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-[#F1E7D8] px-4 py-3 text-[15px] text-carvao">
+            Quanto ainda falta pagar este mês?
+          </div>
+          <div class="mr-auto max-w-[85%] rounded-2xl rounded-bl-md border border-bege/60 bg-white/60 px-4 py-3 text-[15px] text-carvao">
+            Neste mês restam R$ 3.200,00 em 2 parcelas. A mais próxima vence dia 15 (Buffet, 3ª parcela).
+          </div>
+
+          <div class="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-[#F1E7D8] px-4 py-3 text-[15px] text-carvao">
+            Marque a prova do vestido para sexta às 15h.
+          </div>
+          <div class="mr-auto max-w-[85%] rounded-2xl rounded-bl-md border border-bege/60 bg-white/60 px-4 py-3 text-[15px] text-carvao">
+            Pronto! Criei o compromisso "Prova do vestido" na sexta, às 15h, na sua agenda.
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+</div>

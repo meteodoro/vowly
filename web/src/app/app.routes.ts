@@ -82,6 +82,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/configuracoes/configuracoes.page').then((m) => m.ConfiguracoesPage),
       },
+      {
+        path: 'agente-ia',
+        loadComponent: () => import('./features/agente-ia/agente-ia.page').then((m) => m.AgenteIaPage),
+      },
     ],
   },
 
