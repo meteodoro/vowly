@@ -48,11 +48,11 @@ export class AdminPage {
     const relatorio = this.relatorio();
     if (!relatorio || relatorio.meses.length === 0) return null;
 
-    const { meses, custosFixos, precoPremium } = relatorio;
+    const { meses, custosFixos, precoPremium, liquidoPorAssinante } = relatorio;
     const atual = meses[meses.length - 1];
     const anterior = meses.length > 1 ? meses[meses.length - 2] : null;
     const custosTotal = custosFixos.reduce((soma, custo) => soma + custo.valor, 0);
-    const equilibrio = pontoDeEquilibrio(custosTotal, precoPremium);
+    const equilibrio = pontoDeEquilibrio(custosTotal, liquidoPorAssinante);
     const escala = Math.max(atual.assinantes, equilibrio);
     const diferenca = anterior ? atual.assinantes - anterior.assinantes : null;
 
@@ -66,9 +66,10 @@ export class AdminPage {
       lucro: atual.lucro,
       margem: atual.receita > 0 ? this.decimais((atual.lucro / atual.receita) * 100, 1) : '0,0',
       precoPremium,
+      liquido: liquidoPorAssinante,
       custosTotal,
       pontoEquilibrio: equilibrio,
-      divisao: this.decimais(custosTotal / precoPremium, 2),
+      divisao: this.decimais(custosTotal / liquidoPorAssinante, 2),
       vezes: equilibrio > 0 ? this.decimais(atual.assinantes / equilibrio, 1) : '0,0',
       acimaDoEquilibrio: atual.assinantes >= equilibrio,
       faltam: Math.max(0, equilibrio - atual.assinantes),
@@ -85,6 +86,7 @@ export class AdminPage {
         custos: mes.custos,
         lucro: mes.lucro,
         positivo: mes.lucro >= 0,
+        gateway: mes.gateway,
       })),
       grafico: this.montarGrafico(meses, custosTotal),
     };

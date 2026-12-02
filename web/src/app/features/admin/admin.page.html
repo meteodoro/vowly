@@ -95,7 +95,7 @@
               }
 
               <line [attr.x1]="v.grafico.xInicio" [attr.x2]="v.grafico.xFim" [attr.y1]="v.grafico.yCustos" [attr.y2]="v.grafico.yCustos" stroke="#D98F86" stroke-width="1.5" stroke-dasharray="6 5" />
-              <text [attr.x]="v.grafico.xInicio + 4" [attr.y]="v.grafico.yCustos - 5" font-size="10" fill="#C0746B">Custos {{ moeda(v.custosTotal) }}</text>
+              <text [attr.x]="v.grafico.xInicio + 4" [attr.y]="v.grafico.yCustos - 5" font-size="10" fill="#C0746B">Custos {{ moeda(v.custosTotal) }} ÷ {{ moeda(v.liquido) }} (líquido por assinante) = {{ v.divisao }}, arredondado para cima.</text>
             </svg>
           </div>
         </article>

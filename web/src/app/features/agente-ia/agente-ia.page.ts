@@ -1,4 +1,7 @@
 ﻿import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { mensagemDeErro } from '../../core/api/erros.util';
+import { AssinaturaService } from '../../core/assinatura/assinatura.service';
 
 type Estado = 'desconectado' | 'conectando' | 'conectado';
 
@@ -23,13 +26,31 @@ const TEMPO_CONEXAO_MS = 1800;
 @Component({
   selector: 'app-agente-ia',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './agente-ia.page.html',
 })
 export class AgenteIaPage {
   private temporizador?: ReturnType<typeof setTimeout>;
 
+  private readonly assinaturaService = inject(AssinaturaService);
+
+  protected readonly premium = signal(false);
+  protected readonly carregando = signal(true);
+  protected readonly erro = signal<string | null>(null);
+
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.temporizador));
+
+    this.assinaturaService.obter().subscribe({
+      next: (assinatura) => {
+        this.premium.set(assinatura.plano === 'premium');
+        this.carregando.set(false);
+      },
+      error: (erro: unknown) => {
+        this.erro.set(mensagemDeErro(erro));
+        this.carregando.set(false);
+      },
+    });
   }
 
   protected readonly agentes: Agente[] = [
